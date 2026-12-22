@@ -57,6 +57,9 @@ public final class WingRenderer {
             matrices.push();
             float wingScale = ShrinkConfig.wingScale;
             matrices.scale(wingScale, wingScale, wingScale);
+
+            // A soft, slow-drifting veil sits behind the wings, not around the player.
+            drawAngelAura(consumer, matrices.peek(), yaw, seconds, haloPulse);
             drawWingPair(consumer, matrices.peek(), yaw, flap, breathing, seconds);
             matrices.pop();
         }
@@ -66,6 +69,78 @@ public final class WingRenderer {
         }
 
         matrices.pop();
+    }
+
+    /**
+     * A restrained oval of ivory and warm-gold haze behind the feather wings.
+     * It is built from a small radial mesh, so there are no spawned particles.
+     */
+    private static void drawAngelAura(
+            VertexConsumer consumer,
+            MatrixStack.Entry matrix,
+            double yaw,
+            double seconds,
+            float pulse
+    ) {
+        final int segments = 32;
+        final int rings = 7;
+
+        // Outer warm rim, then a smaller pearly center. Both stay behind the body.
+        for (int layer = 0; layer < 2; layer++) {
+            float radiusX = layer == 0 ? 1.58f : 1.22f;
+            float radiusY = layer == 0 ? 1.20f : 0.91f;
+            float baseZ = layer == 0 ? -0.405f : -0.432f;
+            float red = layer == 0 ? 1.0f : 0.91f;
+            float green = layer == 0 ? 0.79f : 0.94f;
+            float blue = layer == 0 ? 0.49f : 1.0f;
+            float strength = layer == 0 ? 0.052f : 0.047f;
+
+            float driftX = (float) Math.sin(seconds * 0.42) * 0.035f;
+            float driftY = (float) Math.sin(seconds * 0.68 + layer * 0.7) * 0.028f;
+            float rotation = (float) Math.sin(seconds * 0.19) * 0.045f;
+            float centerY = 1.43f + driftY;
+
+            for (int ring = 0; ring < rings; ring++) {
+                float inner = ring / (float) rings;
+                float outer = (ring + 1) / (float) rings;
+                float mid = (inner + outer) * 0.5f;
+                float falloff = 1.0f - mid;
+                float alpha = strength * falloff * falloff * pulse;
+
+                for (int segment = 0; segment < segments; segment++) {
+                    double a0 = segment * (Math.PI * 2.0 / segments) + rotation;
+                    double a1 = (segment + 1) * (Math.PI * 2.0 / segments) + rotation;
+
+                    float[][] quad = {
+                            angelAuraPoint(inner, a0, radiusX, radiusY, driftX, centerY, baseZ),
+                            angelAuraPoint(outer, a0, radiusX, radiusY, driftX, centerY, baseZ),
+                            angelAuraPoint(outer, a1, radiusX, radiusY, driftX, centerY, baseZ),
+                            angelAuraPoint(inner, a1, radiusX, radiusY, driftX, centerY, baseZ)
+                    };
+
+                    emitQuad(consumer, matrix, quad, yaw, red, green, blue, alpha);
+                    emitQuad(consumer, matrix,
+                            new float[][]{quad[0], quad[3], quad[2], quad[1]},
+                            yaw, red, green, blue, alpha);
+                }
+            }
+        }
+    }
+
+    private static float[] angelAuraPoint(
+            float radius,
+            double angle,
+            float radiusX,
+            float radiusY,
+            float driftX,
+            float centerY,
+            float baseZ
+    ) {
+        float x = driftX + (float) Math.cos(angle) * radiusX * radius;
+        float y = centerY + (float) Math.sin(angle) * radiusY * radius;
+        float z = baseZ - 0.045f * radius
+                + (float) Math.sin(angle * 2.0) * 0.012f * radius;
+        return new float[]{x, y, z};
     }
 
     private static void drawWingPair(
