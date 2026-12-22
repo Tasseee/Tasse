@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 /** In-game control panel for every Shrink client-side visual effect. */
 public final class ShrinkSettingsScreen extends Screen {
     private static final int PANEL_WIDTH = 540;
-    private static final int PANEL_HEIGHT = 382;
+    private static final int PANEL_HEIGHT = 400;
 
     public ShrinkSettingsScreen() {
         super(Text.literal("Shrink Visual Settings"));
@@ -44,11 +44,14 @@ public final class ShrinkSettingsScreen extends Screen {
                 value -> ShrinkConfig.haloEnabled = value);
         addToggle(xRight, toggleY + rowGap, columnWidth, "Goldene Lichtsterne", () -> ShrinkConfig.worldSparksEnabled,
                 value -> ShrinkConfig.worldSparksEnabled = value);
-        addToggle(xRight, toggleY + rowGap * 3, columnWidth, "Bodennebel", () -> ShrinkConfig.groundMistEnabled,
+        addToggle(xRight, toggleY + rowGap * 2, columnWidth, "Bodennebel", () -> ShrinkConfig.groundMistEnabled,
                 value -> ShrinkConfig.groundMistEnabled = value);
+        addToggle(xRight, toggleY + rowGap * 3, columnWidth, "Flügel in First Person aus",
+                () -> ShrinkConfig.hideWingsInFirstPerson,
+                value -> ShrinkConfig.hideWingsInFirstPerson = value);
 
         int sliderY = top + 196;
-        int sliderGap = 29;
+        int sliderGap = 27;
         addSlider(xLeft, sliderY, columnWidth, "Pfützenintensität",
                 0.2f, 1.4f, ShrinkConfig.puddleIntensity, value -> ShrinkConfig.puddleIntensity = value);
         addSlider(xLeft, sliderY + sliderGap, columnWidth, "Sternmenge",
@@ -64,6 +67,8 @@ public final class ShrinkSettingsScreen extends Screen {
                 0.35f, 1.5f, ShrinkConfig.killIntensity, value -> ShrinkConfig.killIntensity = value);
         addSlider(xRight, sliderY + sliderGap * 3, columnWidth, "Sternengröße",
                 0.5f, 1.5f, ShrinkConfig.starSize, value -> ShrinkConfig.starSize = value);
+        addSlider(xRight, sliderY + sliderGap * 4, columnWidth, "Nebelradius",
+                0.65f, 1.35f, ShrinkConfig.mistRange, value -> ShrinkConfig.mistRange = value);
 
         int bottomY = top + PANEL_HEIGHT - 34;
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Standardwerte"), button -> {
@@ -154,7 +159,7 @@ public final class ShrinkSettingsScreen extends Screen {
                 this.textRenderer,
                 Text.literal("Menü: Rechte Umschalttaste  ·  Speichert automatisch"),
                 this.width / 2,
-                bottom - 48,
+                bottom - 52,
                 0xFF9BAEC1
         );
 
