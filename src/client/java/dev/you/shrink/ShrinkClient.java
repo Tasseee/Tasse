@@ -5,7 +5,6 @@ import de.example.goldtrail.GoldenTrailRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.renderer.v1.render.FabricBlockRenderManager;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
@@ -96,9 +95,6 @@ public final class ShrinkClient implements ClientModInitializer {
 
         Vec3d cameraPos = context.gameRenderer().getCamera().getCameraPos();
         MatrixStack matrices = context.matrices();
-        FabricBlockRenderManager blockRenderer =
-                (FabricBlockRenderManager) client.getBlockRenderManager();
-
         for (BreakTracker.BreakAnimation animation : animations) {
             float progress = Math.min(
                     1.0f,
@@ -127,15 +123,15 @@ public final class ShrinkClient implements ClientModInitializer {
 
             int light = WorldRenderer.getLightmapCoordinates(client.world, pos);
 
-            // Fabric's contextual overload retains biome/block tint and multi-layer models.
-            blockRenderer.renderBlockAsEntity(
+            // Render the captured model as a free-standing object. The vanilla entity
+            // path uses an empty block view, so neighboring world blocks cannot cull
+            // its side faces while the server is still processing the break.
+            client.getBlockRenderManager().renderBlockAsEntity(
                     animation.state(),
                     matrices,
                     context.consumers(),
                     light,
-                    OverlayTexture.DEFAULT_UV,
-                    client.world,
-                    pos
+                    OverlayTexture.DEFAULT_UV
             );
 
             matrices.pop();
