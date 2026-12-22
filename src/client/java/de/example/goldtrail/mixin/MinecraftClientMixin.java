@@ -10,13 +10,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(MinecraftClient.class)
 public abstract class MinecraftClientMixin {
 
-    @Inject(method = "doAttack", at = @At("RETURN"))
+    /*
+     * doAttack is entered for the left-click action before Minecraft decides
+     * whether the crosshair points at an entity/block. Spawning at HEAD means
+     * a swing into empty air gets the same cosmetic trail as a hit.
+     */
+    @Inject(method = "doAttack", at = @At("HEAD"))
     private void goldenswingtrail$onAttack(
             CallbackInfoReturnable<Boolean> cir) {
 
-        if (Boolean.TRUE.equals(cir.getReturnValue())) {
-            MinecraftClient client = (MinecraftClient) (Object) this;
-            GoldenTrailManager.spawn(client);
-        }
+        MinecraftClient client = (MinecraftClient) (Object) this;
+        GoldenTrailManager.spawn(client);
     }
 }
