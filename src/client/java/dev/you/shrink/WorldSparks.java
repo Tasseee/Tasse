@@ -94,7 +94,7 @@ public final class WorldSparks {
         // PRÜFEN: The built-in untextured layer provides alpha blending, not
         // additive blending. Layered low-alpha quads keep the stars understated.
         VertexConsumer consumer = context.consumers().getBuffer(
-                RenderLayersAccessor.shrink$getDebugFilledBox()
+                RenderLayers.debugQuads()
         );
 
         Iterator<Star> iterator = STARS.iterator();
