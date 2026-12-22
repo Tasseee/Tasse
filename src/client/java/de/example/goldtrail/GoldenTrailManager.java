@@ -43,8 +43,8 @@ public final class GoldenTrailManager {
 
         Vec3d up = right.crossProduct(forward).normalize();
 
-        Vec3d interpolatedOffset = player.getLerpedPos(tickProgress)
-                .subtract(player.getPos());
+        Vec3d currentPos = new Vec3d(player.getX(), player.getY(), player.getZ());
+        Vec3d interpolatedOffset = player.getLerpedPos(tickProgress).subtract(currentPos);
         Vec3d origin = player.getEyePos()
                 .add(interpolatedOffset)
                 .add(forward.multiply(0.78))
