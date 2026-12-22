@@ -62,8 +62,8 @@ public final class ShrinkSettingsScreen extends Screen {
                 0.55f, 1.5f, ShrinkConfig.wingScale, value -> ShrinkConfig.wingScale = value);
         addSlider(xRight, sliderY + sliderGap * 2, columnWidth, "Kill-Effekt",
                 0.35f, 1.5f, ShrinkConfig.killIntensity, value -> ShrinkConfig.killIntensity = value);
-        addSlider(xRight, sliderY + sliderGap * 3, columnWidth, "Nebelradius",
-                0.65f, 1.35f, ShrinkConfig.mistRange, value -> ShrinkConfig.mistRange = value);
+        addSlider(xRight, sliderY + sliderGap * 3, columnWidth, "Sternengröße",
+                0.5f, 1.5f, ShrinkConfig.starSize, value -> ShrinkConfig.starSize = value);
 
         int bottomY = top + PANEL_HEIGHT - 34;
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Standardwerte"), button -> {
