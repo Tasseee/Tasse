@@ -66,6 +66,9 @@ public final class WorldSparks {
                 MAX_STARS,
                 Math.round(MAX_STARS * ShrinkConfig.starDensity)
         ));
+        while (STARS.size() > desiredStars) {
+            STARS.remove(STARS.size() - 1);
+        }
         while (STARS.size() < desiredStars) {
             Star star = createStar(world, cameraPos, now);
             if (star == null) {
