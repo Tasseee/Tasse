@@ -1,6 +1,10 @@
 package dev.you.shrink.mixin;
 
 import dev.you.shrink.ShrinkClient;
+import dev.you.shrink.SwingTrail;
+import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
 import net.minecraft.block.BlockState;
@@ -63,6 +67,16 @@ public abstract class ClientPlayerInteractionManagerMixin {
 
         shrink$capturedPos = null;
         shrink$capturedState = null;
+    }
+
+
+    // PRÜFEN: Yarn 1.21.11 attackEntity(PlayerEntity, Entity) is the local client attack hook.
+    @Inject(method = "attackEntity", at = @At("HEAD"))
+    private void shrink$onLocalAttack(PlayerEntity player, Entity target, CallbackInfo ci) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (player == client.player && player instanceof ClientPlayerEntity localPlayer) {
+            SwingTrail.start(localPlayer);
+        }
     }
 
 }
