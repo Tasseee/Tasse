@@ -77,7 +77,7 @@ public final class PuddleRenderer {
         Vec3d cameraPos = context.gameRenderer().getCamera().getCameraPos();
         MatrixStack matrices = context.matrices();
         VertexConsumer consumer = context.consumers().getBuffer(
-                RenderLayersAccessor.shrink$getDebugFilledBox()
+                RenderLayers.debugQuads()
         );
 
         SkyTint skyTint = makeSkyTint(world);
