@@ -135,42 +135,30 @@ public final class WorldSparks {
                     alpha
             );
 
-            drawStar(
-                    consumer,
-                    relative,
-                    cameraRight,
-                    cameraUp,
-                    size * 1.75f,
-                    star,
-                    alpha * 0.22f,
-                    0.93f,
-                    0.68f,
-                    0.28f
-            );
+            // Nested eight-point silhouettes make a luminous body with a broad, soft corona.
+            drawStar(consumer, relative, cameraRight, cameraUp,
+                    size * 3.15f, star, alpha * 0.035f, 1.0f, 0.56f, 0.17f);
+            drawStar(consumer, relative, cameraRight, cameraUp,
+                    size * 2.20f, star, alpha * 0.10f, 1.0f, 0.72f, 0.31f);
+            drawStar(consumer, relative, cameraRight, cameraUp,
+                    size * 1.36f, star, alpha * 0.30f, 1.0f, 0.86f, 0.54f);
+            drawStar(consumer, relative, cameraRight, cameraUp,
+                    size * 0.72f, star, alpha * 0.78f, 1.0f, 0.98f, 0.88f);
 
-            drawStar(
-                    consumer,
-                    relative,
-                    cameraRight,
-                    cameraUp,
-                    size,
-                    star,
-                    alpha,
-                    1.0f,
-                    0.86f,
-                    0.52f
-            );
-
-            // A tiny vertical glint makes the star read as a polished eight-point spark.
+            // Fine cross-glints are kept narrow so the sparkle stays delicate.
             drawRibbon(
                     consumer,
-                    relative.add(cameraUp.multiply(-size * 0.95)),
-                    relative.add(cameraUp.multiply(size * 0.95)),
-                    cameraRight.multiply(size * 0.13),
-                    1.0f,
-                    0.97f,
-                    0.82f,
-                    alpha * 0.44f
+                    relative.add(cameraUp.multiply(-size * 2.05)),
+                    relative.add(cameraUp.multiply(size * 2.05)),
+                    cameraRight.multiply(size * 0.035),
+                    1.0f, 0.97f, 0.82f, alpha * 0.18f
+            );
+            drawRibbon(
+                    consumer,
+                    relative.add(cameraRight.multiply(-size * 1.55)),
+                    relative.add(cameraRight.multiply(size * 1.55)),
+                    cameraUp.multiply(size * 0.035),
+                    1.0f, 0.97f, 0.82f, alpha * 0.14f
             );
         }
     }
@@ -252,23 +240,20 @@ public final class WorldSparks {
             Vec3d to = star.positionAt(toAge).subtract(cameraPos);
 
             float progress = 1.0f - i / (float) TRAIL_SEGMENTS;
-            float alpha = baseAlpha * progress * progress * 0.30f;
-            float width = 0.003f + progress * 0.0045f;
+            float envelope = progress * progress;
+            float width = 0.004f + progress * 0.0065f;
 
-            if (alpha <= 0.001f || from.distanceTo(to) < 0.0001) {
+            if (envelope <= 0.001f || from.distanceTo(to) < 0.0001) {
                 continue;
             }
 
-            drawRibbon(
-                    consumer,
-                    from,
-                    to,
-                    cameraRight.multiply(width),
-                    1.0f,
-                    0.80f + 0.12f * progress,
-                    0.48f + 0.28f * progress,
-                    alpha
-            );
+            // Three continuous translucent bands blend into a gold-white filament.
+            drawRibbon(consumer, from, to, cameraRight.multiply(width * 3.2f),
+                    1.0f, 0.58f, 0.16f, baseAlpha * envelope * 0.075f);
+            drawRibbon(consumer, from, to, cameraRight.multiply(width * 1.8f),
+                    1.0f, 0.77f, 0.34f, baseAlpha * envelope * 0.18f);
+            drawRibbon(consumer, from, to, cameraRight.multiply(width * 0.48f),
+                    1.0f, 0.96f, 0.76f, baseAlpha * envelope * 0.48f);
         }
     }
 
