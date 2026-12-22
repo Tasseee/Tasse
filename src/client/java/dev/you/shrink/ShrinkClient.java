@@ -105,25 +105,23 @@ public final class ShrinkClient implements ClientModInitializer {
                             / (float) BreakTracker.ANIMATION_DURATION_NANOS
             );
 
-            // Smooth cubic ease: scale remains centered and collapses to zero.
+            // A clean, uniform shrink: the original block model keeps its
+            // texture and shape and collapses toward its exact geometric center.
+            // Smoothstep makes the start and end gentle, with no spin or wobble.
             float remaining = 1.0f - progress;
-            float eased = remaining * remaining * (3.0f - 2.0f * remaining);
-            float wobble = 1.0f + 0.075f * (float) Math.sin(progress * Math.PI * 4.0f)
-                    * (1.0f - progress);
-            float scale = 0.012f + 0.988f * eased * wobble;
+            float scale = remaining * remaining * (3.0f - 2.0f * remaining);
 
             BlockPos pos = animation.pos();
             matrices.push();
 
-            // Translate to block origin, then scale around the exact 0.5/0.5/0.5 center.
+            // Camera-relative block origin, then scale uniformly around the center.
             matrices.translate(
                     pos.getX() - cameraPos.x,
                     pos.getY() - cameraPos.y,
                     pos.getZ() - cameraPos.z
             );
             matrices.translate(0.5, 0.5, 0.5);
-            matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(progress * 82.0f));
-            matrices.scale(scale, scale * (1.0f - progress * 0.08f), scale);
+            matrices.scale(scale, scale, scale);
             matrices.translate(-0.5, -0.5, -0.5);
 
             int light = WorldRenderer.getLightmapCoordinates(client.world, pos);
