@@ -44,7 +44,8 @@ public final class GroundMist {
     public static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
 
-        if (client.world == null || client.player == null || client.world.isRaining()) {
+        if (client.world == null || client.player == null
+                || !ShrinkConfig.groundMistEnabled || client.world.isRaining()) {
             clear();
             return;
         }
