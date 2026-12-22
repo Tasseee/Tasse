@@ -7,11 +7,12 @@ A client-only Fabric cosmetics mod for Minecraft 1.21.11 with a coordinated cele
 - Original block models and atlas textures shrink toward their exact center when the local player breaks a block.
 - Layered feather wings with a gentle flap animation and a bright multi-ring golden halo.
 - Larger golden star motes with long, fading light trails.
+- A weapon-aware golden swing arc with layered molten-gold glow, a fine bright core and moving star glints.
 - Rain puddles with stronger sky-tinted reflections and expanding ripples.
 - Four drifting layers of soft ground mist.
 - A custom remote-player skin-fragment effect on death.
 
-All effects are client-side. The in-game settings panel opens with **Right Shift** and saves changes to `.minecraft/config/shrink-client.properties`.
+All effects are client-side. The in-game settings panel opens with **Right Shift** and saves changes to `.minecraft/config/shrink-client.properties`. The golden swing trail has its own enable toggle and glow-intensity slider.
 
 ## Fixed toolchain
 
