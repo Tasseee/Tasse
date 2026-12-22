@@ -15,8 +15,8 @@ import net.minecraft.util.math.Vec3d;
  * layered gold ring with translucent glow bands. No textures or particles.
  */
 public final class WingRenderer {
-    private static final int FEATHER_COUNT = 8;
-    private static final int RING_SEGMENTS = 48;
+    private static final int FEATHER_COUNT = 10;
+    private static final int RING_SEGMENTS = 64;
 
     private WingRenderer() {
     }
@@ -68,6 +68,7 @@ public final class WingRenderer {
             float wingScale = ShrinkConfig.wingScale;
             matrices.scale(wingScale, wingScale, wingScale);
             drawWingPair(consumer, matrices.peek(), yaw, flap);
+            drawWingStreamers(consumer, matrices.peek(), yaw, seconds, flap);
             matrices.pop();
         }
         if (ShrinkConfig.haloEnabled) {
@@ -87,38 +88,48 @@ public final class WingRenderer {
             for (int i = 0; i < FEATHER_COUNT; i++) {
                 float fan = i / (float) (FEATHER_COUNT - 1);
 
-                float rootX = side * (0.105f + fan * 0.145f);
-                float rootY = 1.31f - fan * 0.045f;
-                float tipX = side * (0.40f + fan * 0.48f);
-                float tipY = 1.57f - fan * 0.42f + flap * (0.035f + fan * 0.105f);
-                float rootZ = -0.145f - fan * 0.022f;
-                float tipZ = rootZ - 0.035f;
+                float rootX = side * (0.085f + fan * 0.145f);
+                float rootY = 1.30f - fan * 0.040f;
+                float tipX = side * (0.40f + fan * 0.52f);
+                float tipY = 1.62f - fan * 0.47f + flap * (0.035f + fan * 0.11f);
+                float rootZ = -0.16f - fan * 0.018f;
+                float tipZ = rootZ - 0.045f;
 
-                float width = 0.074f - fan * 0.017f;
-                float tipWidth = 0.012f + (1.0f - fan) * 0.009f;
-                float alpha = 0.48f - fan * 0.10f;
+                float width = 0.080f - fan * 0.019f;
+                float tipWidth = 0.010f + (1.0f - fan) * 0.012f;
+                float alpha = 0.39f - fan * 0.07f;
 
+                // Cool shadow beneath each feather separates overlapping layers.
+                drawFeather(
+                        consumer, matrix, yaw,
+                        rootX, rootY, rootZ + 0.006f,
+                        tipX, tipY, tipZ + 0.006f,
+                        width * 1.16f, tipWidth * 1.24f,
+                        0.64f, 0.77f, 0.94f, alpha * 0.17f
+                );
+
+                // Main pearl-white feather with a faint blue edge.
                 drawFeather(
                         consumer, matrix, yaw,
                         rootX, rootY, rootZ,
                         tipX, tipY, tipZ,
                         width, tipWidth,
-                        0.91f, 0.96f, 1.0f, alpha
+                        0.88f, 0.94f, 1.0f, alpha
                 );
 
-                // A narrower luminous spine gives each feather a soft silk-like highlight.
+                // Fine central vane, narrow enough to read as a highlight, not a stripe.
                 drawFeather(
                         consumer, matrix, yaw,
-                        rootX + side * 0.006f, rootY + 0.006f, rootZ + 0.004f,
-                        tipX, tipY, tipZ + 0.004f,
-                        width * 0.20f, tipWidth * 0.18f,
-                        1.0f, 1.0f, 1.0f, alpha * 0.70f
+                        rootX + side * 0.004f, rootY + 0.004f, rootZ - 0.004f,
+                        tipX, tipY, tipZ - 0.004f,
+                        width * 0.15f, tipWidth * 0.12f,
+                        1.0f, 1.0f, 1.0f, alpha * 0.64f
                 );
             }
 
             // Short inner coverts overlap the long feathers and soften the wing root.
-            for (int i = 0; i < 4; i++) {
-                float fan = i / 3.0f;
+            for (int i = 0; i < 5; i++) {
+                float fan = i / 4.0f;
                 drawFeather(
                         consumer, matrix, yaw,
                         side * (0.10f + fan * 0.045f),
@@ -132,6 +143,80 @@ public final class WingRenderer {
                 );
             }
         }
+    }
+
+    /**
+     * Slow wing-tip streamers provide a separate ambient magic trail. They are
+     * always tied to the angel wings and never to an attack input.
+     */
+    private static void drawWingStreamers(
+            VertexConsumer consumer,
+            MatrixStack.Entry matrix,
+            double yaw,
+            double seconds,
+            float flap
+    ) {
+        final int segments = 18;
+
+        for (int side : new int[]{-1, 1}) {
+            for (int i = 0; i < segments; i++) {
+                float t0 = i / (float) segments;
+                float t1 = (i + 1.0f) / segments;
+
+                float wave0 = (float) Math.sin(seconds * 1.15 + t0 * 4.4 + side * 1.7);
+                float wave1 = (float) Math.sin(seconds * 1.15 + t1 * 4.4 + side * 1.7);
+
+                float x0 = side * (0.78f + t0 * 0.16f);
+                float x1 = side * (0.78f + t1 * 0.16f);
+                float y0 = 1.26f - t0 * 0.38f + flap * 0.045f + wave0 * 0.045f;
+                float y1 = 1.26f - t1 * 0.38f + flap * 0.045f + wave1 * 0.045f;
+                float z0 = -0.22f - t0 * 0.32f + wave0 * 0.025f;
+                float z1 = -0.22f - t1 * 0.32f + wave1 * 0.025f;
+
+                float dx = x1 - x0;
+                float dy = y1 - y0;
+                float length = Math.max(0.0001f, (float) Math.sqrt(dx * dx + dy * dy));
+                float nx = -dy / length;
+                float ny = dx / length;
+
+                float fade0 = (float) Math.pow(1.0f - t0, 1.25);
+                float fade1 = (float) Math.pow(1.0f - t1, 1.25);
+                float width0 = 0.018f * fade0;
+                float width1 = 0.018f * fade1;
+
+                drawStreamerBand(consumer, matrix, yaw,
+                        x0, y0, z0, x1, y1, z1, nx, ny,
+                        width0 * 3.0f, width1 * 3.0f,
+                        1.0f, 0.68f, 0.25f, 0.035f * fade0);
+                drawStreamerBand(consumer, matrix, yaw,
+                        x0, y0, z0, x1, y1, z1, nx, ny,
+                        width0 * 1.55f, width1 * 1.55f,
+                        1.0f, 0.84f, 0.52f, 0.085f * fade0);
+                drawStreamerBand(consumer, matrix, yaw,
+                        x0, y0, z0, x1, y1, z1, nx, ny,
+                        width0 * 0.38f, width1 * 0.38f,
+                        1.0f, 0.98f, 0.86f, 0.16f * fade0);
+            }
+        }
+    }
+
+    private static void drawStreamerBand(
+            VertexConsumer consumer,
+            MatrixStack.Entry matrix,
+            double yaw,
+            float x0, float y0, float z0,
+            float x1, float y1, float z1,
+            float nx, float ny,
+            float width0, float width1,
+            float red, float green, float blue, float alpha
+    ) {
+        float[][] quad = {
+                {x0 + nx * width0, y0 + ny * width0, z0},
+                {x1 + nx * width1, y1 + ny * width1, z1},
+                {x1 - nx * width1, y1 - ny * width1, z1},
+                {x0 - nx * width0, y0 - ny * width0, z0}
+        };
+        emitLocalQuad(consumer, matrix, quad, yaw, red, green, blue, alpha);
     }
 
     private static void drawFeather(
