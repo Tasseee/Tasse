@@ -51,6 +51,8 @@ public final class ShrinkClient implements ClientModInitializer {
             renderBrokenBlocks(context);
             PuddleRenderer.render(context);
             KillAnimation.render(context);
+            WingRenderer.render(context);
+            SwingTrail.render(context);
         });
     }
 
