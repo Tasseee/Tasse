@@ -42,10 +42,11 @@ public final class MilkyGlassSkin {
                             ? (1.0 - bandDistance / 1.15) * 5.0
                             : 0.0;
 
-                    int red = clamp((int) Math.round(213 + shade + reflection), 0, 255);
-                    int green = clamp((int) Math.round(232 + shade + reflection), 0, 255);
-                    int blue = clamp((int) Math.round(241 + shade + reflection), 0, 255);
-                    int alpha = clamp((int) Math.round(242 + reflection * 1.2), 0, 255);
+                    int red = clamp((int) Math.round(218 + shade + reflection), 0, 255);
+                    int green = clamp((int) Math.round(234 + shade + reflection), 0, 255);
+                    int blue = clamp((int) Math.round(243 + shade + reflection), 0, 255);
+                    // Fully opaque: no original skin colors can bleed through the glass.
+                    int alpha = 255;
 
                     int argb = (alpha << 24) | (red << 16) | (green << 8) | blue;
                     image.setColorArgb(x, y, argb);
