@@ -22,6 +22,7 @@ public final class ShrinkConfig {
     public static boolean haloEnabled = true;
     public static boolean worldSparksEnabled = true;
     public static boolean groundMistEnabled = true;
+    public static boolean goldenSwingTrailEnabled = true;
     public static boolean hideWingsInFirstPerson = true;
 
     public static float puddleIntensity = 1.05f;
@@ -32,6 +33,7 @@ public final class ShrinkConfig {
     public static float starSize = 1.25f;
     public static float mistIntensity = 1.15f;
     public static float mistRange = 1.0f;
+    public static float goldenTrailIntensity = 1.30f;
 
     private ShrinkConfig() {
     }
@@ -53,6 +55,7 @@ public final class ShrinkConfig {
             haloEnabled = getBoolean(properties, "haloEnabled", true);
             worldSparksEnabled = getBoolean(properties, "worldSparksEnabled", true);
             groundMistEnabled = getBoolean(properties, "groundMistEnabled", true);
+            goldenSwingTrailEnabled = getBoolean(properties, "goldenSwingTrailEnabled", true);
             hideWingsInFirstPerson = getBoolean(properties, "hideWingsInFirstPerson", true);
 
             puddleIntensity = getFloat(properties, "puddleIntensity", 1.05f, 0.2f, 1.6f);
@@ -63,6 +66,7 @@ public final class ShrinkConfig {
             starSize = getFloat(properties, "starSize", 1.25f, 0.5f, 1.8f);
             mistIntensity = getFloat(properties, "mistIntensity", 1.15f, 0.25f, 1.8f);
             mistRange = getFloat(properties, "mistRange", 1.0f, 0.65f, 1.5f);
+            goldenTrailIntensity = getFloat(properties, "goldenTrailIntensity", 1.30f, 0.35f, 1.8f);
         } catch (IOException exception) {
             System.err.println("[Shrink] Could not load client config: " + exception.getMessage());
         }
@@ -76,6 +80,7 @@ public final class ShrinkConfig {
         haloEnabled = true;
         worldSparksEnabled = true;
         groundMistEnabled = true;
+        goldenSwingTrailEnabled = true;
         hideWingsInFirstPerson = true;
 
         puddleIntensity = 1.05f;
@@ -86,6 +91,7 @@ public final class ShrinkConfig {
         starSize = 1.25f;
         mistIntensity = 1.15f;
         mistRange = 1.0f;
+        goldenTrailIntensity = 1.30f;
         save();
     }
 
@@ -99,6 +105,7 @@ public final class ShrinkConfig {
         properties.setProperty("haloEnabled", Boolean.toString(haloEnabled));
         properties.setProperty("worldSparksEnabled", Boolean.toString(worldSparksEnabled));
         properties.setProperty("groundMistEnabled", Boolean.toString(groundMistEnabled));
+        properties.setProperty("goldenSwingTrailEnabled", Boolean.toString(goldenSwingTrailEnabled));
         properties.setProperty("hideWingsInFirstPerson", Boolean.toString(hideWingsInFirstPerson));
 
         properties.setProperty("puddleIntensity", Float.toString(puddleIntensity));
@@ -109,6 +116,7 @@ public final class ShrinkConfig {
         properties.setProperty("starSize", Float.toString(starSize));
         properties.setProperty("mistIntensity", Float.toString(mistIntensity));
         properties.setProperty("mistRange", Float.toString(mistRange));
+        properties.setProperty("goldenTrailIntensity", Float.toString(goldenTrailIntensity));
 
         try {
             Files.createDirectories(FILE.getParent());
