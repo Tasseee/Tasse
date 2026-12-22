@@ -31,7 +31,8 @@ public final class PuddleRenderer {
     private static final int SCAN_STEP = 2;
     private static final long REBUILD_INTERVAL_NANOS = 2_500_000_000L;
     private static final long RIPPLE_LIFETIME_NANOS = 600_000_000L;
-    private static final int RIPPLE_SEGMENTS = 20;
+    private static final int RIPPLE_SEGMENTS = 32;
+    private static final int PUDDLE_SEGMENTS = 40;
     private static final int MAX_RIPPLES_PER_PUDDLE = 2;
     private static final double MAX_RENDER_DISTANCE = 16.0;
 
@@ -117,7 +118,7 @@ public final class PuddleRenderer {
             );
 
             MatrixStack.Entry matrix = matrices.peek();
-            drawPuddle(consumer, matrix, puddle.radius, skyTint, warmLight, distanceAlpha);
+            drawPuddle(consumer, matrix, puddle, skyTint, warmLight, distanceAlpha);
             drawRipples(consumer, matrix, puddle, now, distanceAlpha);
 
             matrices.pop();
@@ -239,58 +240,84 @@ public final class PuddleRenderer {
     private static void drawPuddle(
             VertexConsumer consumer,
             MatrixStack.Entry matrix,
-            float radius,
+            Puddle puddle,
             SkyTint sky,
             float warmLight,
             float distanceAlpha
     ) {
-        float centerRed = mix(sky.red, 1.0f, warmLight * 0.22f);
-        float centerGreen = mix(sky.green, 0.72f, warmLight * 0.18f);
-        float centerBlue = mix(sky.blue, 0.42f, warmLight * 0.10f);
+        float red = mix(sky.red, 0.90f, warmLight * 0.16f);
+        float green = mix(sky.green, 0.86f, warmLight * 0.13f);
+        float blue = mix(sky.blue, 0.78f, warmLight * 0.10f);
 
-        float[][] corners = {
-                {-radius, -radius},
-                { radius, -radius},
-                { radius,  radius},
-                {-radius,  radius}
-        };
+        // Three overlapping radial shells create a soft water body instead of a square tile.
+        drawPuddleDisc(consumer, matrix, puddle, 1.00f,
+                red * 0.92f, green * 0.98f, blue, 0.135f * distanceAlpha, 0.003f * distanceAlpha);
+        drawPuddleDisc(consumer, matrix, puddle, 0.72f,
+                red * 1.03f, green * 1.02f, blue * 1.02f, 0.095f * distanceAlpha, 0.009f * distanceAlpha);
+        drawPuddleDisc(consumer, matrix, puddle, 0.43f,
+                0.78f, 0.88f, 0.97f, 0.062f * distanceAlpha, 0.006f * distanceAlpha);
 
-        // Four center-to-edge triangles form one soft-edged square puddle.
-        for (int i = 0; i < corners.length; i++) {
-            float[] a = corners[i];
-            float[] b = corners[(i + 1) % corners.length];
+        // A thin, skewed reflection gives each puddle a visible glancing highlight.
+        float angle = puddle.rotation + 0.42f;
+        float halfLength = puddle.radius * 0.58f;
+        float halfWidth = puddle.radius * 0.10f;
+        float dx = (float) Math.cos(angle) * halfLength;
+        float dz = (float) Math.sin(angle) * halfLength;
+        float nx = (float) -Math.sin(angle) * halfWidth;
+        float nz = (float) Math.cos(angle) * halfWidth;
+        vertex(consumer, matrix, -dx + nx, 0.0025f, -dz + nz,
+                0.92f, 0.97f, 1.0f, 0.004f * distanceAlpha);
+        vertex(consumer, matrix, dx + nx, 0.0025f, dz + nz,
+                0.96f, 0.99f, 1.0f, 0.042f * distanceAlpha);
+        vertex(consumer, matrix, dx - nx, 0.0025f, dz - nz,
+                0.96f, 0.99f, 1.0f, 0.042f * distanceAlpha);
+        vertex(consumer, matrix, -dx - nx, 0.0025f, -dz - nz,
+                0.92f, 0.97f, 1.0f, 0.004f * distanceAlpha);
+    }
 
-            float warmA = warmLight * (0.12f + 0.88f * ((a[0] / radius + 1.0f) * 0.5f));
-            float warmB = warmLight * (0.12f + 0.88f * ((b[0] / radius + 1.0f) * 0.5f));
+    private static void drawPuddleDisc(
+            VertexConsumer consumer,
+            MatrixStack.Entry matrix,
+            Puddle puddle,
+            float scale,
+            float red,
+            float green,
+            float blue,
+            float centerAlpha,
+            float edgeAlpha
+    ) {
+        float centerAlphaClamped = clamp01(centerAlpha);
+        float edgeAlphaClamped = clamp01(edgeAlpha);
 
-            vertex(
-                    consumer, matrix, 0.0f, 0.0f, 0.0f,
-                    centerRed, centerGreen, centerBlue,
-                    0.19f * distanceAlpha
-            );
+        for (int i = 0; i < PUDDLE_SEGMENTS; i++) {
+            double a0 = i * (Math.PI * 2.0 / PUDDLE_SEGMENTS);
+            double a1 = (i + 1) * (Math.PI * 2.0 / PUDDLE_SEGMENTS);
+            float wobble0 = 0.94f + 0.045f * (float) Math.sin(a0 * 3.0 + puddle.rotation)
+                    + 0.025f * (float) Math.cos(a0 * 5.0 - puddle.rotation);
+            float wobble1 = 0.94f + 0.045f * (float) Math.sin(a1 * 3.0 + puddle.rotation)
+                    + 0.025f * (float) Math.cos(a1 * 5.0 - puddle.rotation);
 
-            vertex(
-                    consumer, matrix, a[0], 0.0f, a[1],
-                    mix(sky.red, 1.0f, warmA * 0.50f),
-                    mix(sky.green, 0.70f, warmA * 0.48f),
-                    mix(sky.blue, 0.42f, warmA * 0.35f),
-                    0.008f * distanceAlpha
-            );
+            float x0 = (float) Math.cos(a0) * puddle.radius * puddle.aspect * scale * wobble0;
+            float z0 = (float) Math.sin(a0) * puddle.radius * scale * wobble0;
+            float x1 = (float) Math.cos(a1) * puddle.radius * puddle.aspect * scale * wobble1;
+            float z1 = (float) Math.sin(a1) * puddle.radius * scale * wobble1;
 
-            vertex(
-                    consumer, matrix, b[0], 0.0f, b[1],
-                    mix(sky.red, 1.0f, warmB * 0.50f),
-                    mix(sky.green, 0.70f, warmB * 0.48f),
-                    mix(sky.blue, 0.42f, warmB * 0.35f),
-                    0.008f * distanceAlpha
-            );
+            float cos = (float) Math.cos(puddle.rotation);
+            float sin = (float) Math.sin(puddle.rotation);
+            float rx0 = x0 * cos - z0 * sin;
+            float rz0 = x0 * sin + z0 * cos;
+            float rx1 = x1 * cos - z1 * sin;
+            float rz1 = x1 * sin + z1 * cos;
 
-            // The fourth vertex repeats the center to make a triangle in a QUADS layer.
-            vertex(
-                    consumer, matrix, 0.0f, 0.0f, 0.0f,
-                    centerRed, centerGreen, centerBlue,
-                    0.19f * distanceAlpha
-            );
+            // One fan triangle encoded as a QUADS-layer primitive.
+            vertex(consumer, matrix, 0.0f, 0.001f, 0.0f,
+                    red, green, blue, centerAlphaClamped);
+            vertex(consumer, matrix, rx0, 0.001f, rz0,
+                    red * 0.92f, green * 0.96f, blue, edgeAlphaClamped);
+            vertex(consumer, matrix, rx1, 0.001f, rz1,
+                    red * 0.92f, green * 0.96f, blue, edgeAlphaClamped);
+            vertex(consumer, matrix, 0.0f, 0.001f, 0.0f,
+                    red, green, blue, centerAlphaClamped);
         }
     }
 
@@ -308,7 +335,7 @@ public final class PuddleRenderer {
 
             float radius = 0.025f + progress * puddle.radius * 0.72f;
             float thickness = 0.008f + (1.0f - progress) * 0.008f;
-            float alpha = (1.0f - progress) * 0.48f * distanceAlpha;
+            float alpha = (1.0f - progress) * 0.28f * distanceAlpha;
 
             if (alpha <= 0.001f) {
                 continue;
@@ -383,6 +410,8 @@ public final class PuddleRenderer {
     private static final class Puddle {
         private final BlockPos surfacePos;
         private final float radius;
+        private final float aspect;
+        private final float rotation;
         private final List<Ripple> ripples = new ArrayList<>();
         private long nextRippleAtNanos;
 
@@ -393,6 +422,8 @@ public final class PuddleRenderer {
                     surfacePos.getZ()
             );
             this.radius = radius;
+            this.aspect = 0.62f + RANDOM.nextFloat() * 0.33f;
+            this.rotation = RANDOM.nextFloat() * (float) (Math.PI * 2.0);
             this.nextRippleAtNanos = now + randomRippleDelay();
         }
 
