@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 /** In-game control panel for every Shrink client-side visual effect. */
 public final class ShrinkSettingsScreen extends Screen {
     private static final int PANEL_WIDTH = 540;
-    private static final int PANEL_HEIGHT = 400;
+    private static final int PANEL_HEIGHT = 430;
 
     public ShrinkSettingsScreen() {
         super(Text.literal("Shrink Visual Settings"));
@@ -28,8 +28,8 @@ public final class ShrinkSettingsScreen extends Screen {
         int xRight = xLeft + columnWidth + columnGap;
         int top = (this.height - PANEL_HEIGHT) / 2;
 
-        int toggleY = top + 58;
-        int rowGap = 27;
+        int toggleY = top + 56;
+        int rowGap = 24;
 
         addToggle(xLeft, toggleY, columnWidth, "Block-Shrink", () -> ShrinkConfig.shrinkEnabled,
                 value -> ShrinkConfig.shrinkEnabled = value);
@@ -41,6 +41,8 @@ public final class ShrinkSettingsScreen extends Screen {
                 value -> ShrinkConfig.wingsEnabled = value);
         addToggle(xLeft, toggleY + rowGap * 4, columnWidth, "Goldener Swing-Trail", () -> ShrinkConfig.goldenSwingTrailEnabled,
                 value -> ShrinkConfig.goldenSwingTrailEnabled = value);
+        addToggle(xLeft, toggleY + rowGap * 5, columnWidth, "Item-Glow (Boden)", () -> ShrinkConfig.droppedItemOutlineEnabled,
+                value -> ShrinkConfig.droppedItemOutlineEnabled = value);
 
         addToggle(xRight, toggleY, columnWidth, "Halo", () -> ShrinkConfig.haloEnabled,
                 value -> ShrinkConfig.haloEnabled = value);
@@ -55,8 +57,8 @@ public final class ShrinkSettingsScreen extends Screen {
                 () -> ShrinkConfig.milkyGlassSelfEnabled,
                 value -> ShrinkConfig.milkyGlassSelfEnabled = value);
 
-        int sliderY = top + 210;
-        int sliderGap = 27;
+        int sliderY = top + 230;
+        int sliderGap = 25;
         addSlider(xLeft, sliderY, columnWidth, "Pfützenintensität",
                 0.2f, 1.6f, ShrinkConfig.puddleIntensity, value -> ShrinkConfig.puddleIntensity = value);
         addSlider(xLeft, sliderY + sliderGap, columnWidth, "Sternmenge",
@@ -139,7 +141,7 @@ public final class ShrinkSettingsScreen extends Screen {
         context.fill(left, top, right, top + 3, 0xFFFFD16A);
         context.fill(left, top + 3, left + 2, bottom, 0xFF66C7E8);
         context.fill(right - 2, top + 3, right, bottom, 0xFF66C7E8);
-        context.fill(left + 16, top + 191, right - 16, top + 192, 0x5577C7E8);
+        context.fill(left + 16, top + 211, right - 16, top + 212, 0x5577C7E8);
         context.fill(left + 1, top + 1, right - 1, bottom - 1, 0x601C2A3A);
 
         context.drawCenteredTextWithShadow(
@@ -161,7 +163,7 @@ public final class ShrinkSettingsScreen extends Screen {
                 this.textRenderer,
                 Text.literal("FEINABSTIMMUNG"),
                 left + 16,
-                top + 194,
+                top + 214,
                 0xFFB7D9E8,
                 false
         );
