@@ -10,11 +10,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(MinecraftClient.class)
 public abstract class MinecraftClientMixin {
 
-    @Inject(method = "doAttack", at = @At("HEAD"))
+    @Inject(method = "doAttack", at = @At("RETURN"))
     private void goldenswingtrail$onAttack(
             CallbackInfoReturnable<Boolean> cir) {
 
-        MinecraftClient client = (MinecraftClient) (Object) this;
-        GoldenTrailManager.spawn(client);
+        if (Boolean.TRUE.equals(cir.getReturnValue())) {
+            MinecraftClient client = (MinecraftClient) (Object) this;
+            GoldenTrailManager.spawn(client);
+        }
     }
 }
