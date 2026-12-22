@@ -8,10 +8,13 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
 
-/** Rebuilt angel cosmetic with curved feather layers and an elliptical gold halo. */
+/**
+ * Celestial butterfly wings built from layered translucent crystal petals,
+ * animated luminous veins and independent floating aurora streamers.
+ */
 public final class WingRenderer {
-    private static final int FEATHER_STEPS = 12;
-    private static final int RING_SEGMENTS = 128;
+    private static final int PETAL_STEPS = 18;
+    private static final int RING_SEGMENTS = 144;
 
     private WingRenderer() {
     }
@@ -25,16 +28,16 @@ public final class WingRenderer {
             return;
         }
 
-        boolean firstPerson = client.options.getPerspective().isFirstPerson();
-        if (firstPerson && ShrinkConfig.hideWingsInFirstPerson) {
+        if (client.options.getPerspective().isFirstPerson() && ShrinkConfig.hideWingsInFirstPerson) {
             return;
         }
 
         long now = System.nanoTime();
         double seconds = now / 1_000_000_000.0;
-        float flap = (float) Math.sin(seconds * Math.PI * 2.0 * 0.86);
-        float haloPulse = 0.92f + 0.08f * (float) Math.sin(seconds * Math.PI * 2.0 * 0.42);
-        float haloBob = (float) Math.sin(seconds * Math.PI * 2.0 * 0.31) * 0.020f;
+        float flap = (float) Math.sin(seconds * Math.PI * 2.0 * 0.58);
+        float breathing = (float) Math.sin(seconds * Math.PI * 2.0 * 0.24);
+        float haloPulse = 0.93f + 0.07f * (float) Math.sin(seconds * Math.PI * 2.0 * 0.42);
+        float haloBob = (float) Math.sin(seconds * Math.PI * 2.0 * 0.31) * 0.018f;
 
         Vec3d cameraPos = context.gameRenderer().getCamera().getCameraPos();
         Vec3d playerPos = player.getLerpedPos(1.0f);
@@ -54,7 +57,7 @@ public final class WingRenderer {
             matrices.push();
             float wingScale = ShrinkConfig.wingScale;
             matrices.scale(wingScale, wingScale, wingScale);
-            drawWingPair(consumer, matrices.peek(), yaw, flap, seconds);
+            drawWingPair(consumer, matrices.peek(), yaw, flap, breathing, seconds);
             matrices.pop();
         }
 
@@ -70,180 +73,251 @@ public final class WingRenderer {
             MatrixStack.Entry matrix,
             double yaw,
             float flap,
+            float breathing,
             double seconds
     ) {
         for (int side : new int[]{-1, 1}) {
-            drawWingMembrane(consumer, matrix, yaw, side, flap);
+            float lift = flap * 0.075f;
+            float pulse = 0.92f + 0.08f * (float) Math.sin(seconds * 1.6 + side);
 
-            // Long outer flight feathers form the scalloped outside edge.
-            for (int i = 0; i < 10; i++) {
-                float fan = i / 9.0f;
-                float rootX = side * (0.145f + fan * 0.025f);
-                float rootY = 1.34f - fan * 0.035f;
-                float rootZ = -0.19f - fan * 0.008f;
+            // Upper crown: broad, swept crystal petal.
+            drawCrystalPetal(consumer, matrix, yaw, side,
+                    0.13f, 1.34f,
+                    0.54f, 2.22f + lift,
+                    1.16f, 2.02f + lift,
+                    0.305f, -0.245f,
+                    0.32f, 0.78f, 1.0f, 0.52f * pulse,
+                    breathing, seconds, 0.2);
 
-                float tipX = side * (0.52f + fan * 0.82f);
-                float tipY = 1.82f - fan * 0.74f + flap * (0.045f + fan * 0.12f);
-                float tipZ = rootZ - 0.055f - fan * 0.018f;
+            // Outer lobe gives the silhouette a sharp butterfly-like sweep.
+            drawCrystalPetal(consumer, matrix, yaw, side,
+                    0.26f, 1.30f,
+                    1.06f, 1.92f + lift * 0.55f,
+                    1.56f, 1.48f + lift,
+                    0.255f, -0.255f,
+                    0.62f, 0.49f, 1.0f, 0.43f * pulse,
+                    breathing, seconds, 1.4);
 
-                float controlX = (rootX + tipX) * 0.48f;
-                float controlY = rootY + (tipY - rootY) * 0.62f + 0.15f;
-                float controlZ = rootZ - 0.065f;
+            // Lower lobe curves down and out instead of repeating feather shapes.
+            drawCrystalPetal(consumer, matrix, yaw, side,
+                    0.22f, 1.25f,
+                    0.91f, 0.91f - lift * 0.35f,
+                    1.33f, 0.58f - lift,
+                    0.285f, -0.225f,
+                    0.43f, 0.66f, 1.0f, 0.40f * pulse,
+                    breathing, seconds, 2.7);
 
-                float width = 0.092f - fan * 0.016f;
-                float featherAlpha = 0.76f - fan * 0.12f;
+            // Small inner lobe creates a layered stained-glass transition at the shoulder.
+            drawCrystalPetal(consumer, matrix, yaw, side,
+                    0.12f, 1.29f,
+                    0.47f, 1.05f - lift * 0.2f,
+                    0.72f, 0.83f - lift * 0.45f,
+                    0.165f, -0.292f,
+                    0.45f, 0.96f, 0.94f, 0.48f,
+                    breathing, seconds, 3.8);
 
-                drawFeather(consumer, matrix, yaw,
-                        rootX, rootY, rootZ,
-                        controlX, controlY, controlZ,
-                        tipX, tipY, tipZ,
-                        width * 1.35f,
-                        0.63f, 0.77f, 0.96f, featherAlpha * 0.14f);
-                drawFeather(consumer, matrix, yaw,
-                        rootX, rootY, rootZ - 0.004f,
-                        controlX, controlY, controlZ - 0.004f,
-                        tipX, tipY, tipZ - 0.004f,
-                        width,
-                        0.93f, 0.97f, 1.0f, featherAlpha);
-                drawFeather(consumer, matrix, yaw,
-                        rootX, rootY, rootZ - 0.010f,
-                        controlX, controlY, controlZ - 0.010f,
-                        tipX, tipY, tipZ - 0.010f,
-                        width * 0.19f,
-                        1.0f, 1.0f, 1.0f, featherAlpha * 0.78f);
-            }
+            // Bright curved veins trace the crystal structure.
+            drawCurve(consumer, matrix, yaw, side,
+                    0.14f, 1.32f, 0.48f, 1.86f + lift, 1.13f, 2.02f + lift,
+                    -0.315f, 0.010f, 0.85f, 0.98f, 1.0f, 0.76f, seconds, 0.5);
+            drawCurve(consumer, matrix, yaw, side,
+                    0.20f, 1.28f, 0.90f, 1.46f, 1.49f, 1.49f + lift,
+                    -0.322f, 0.008f, 0.94f, 0.78f, 1.0f, 0.62f, seconds, 2.0);
+            drawCurve(consumer, matrix, yaw, side,
+                    0.22f, 1.22f, 0.85f, 0.94f, 1.28f, 0.62f - lift,
+                    -0.300f, 0.009f, 0.64f, 0.91f, 1.0f, 0.68f, seconds, 3.1);
 
-            // Shorter overlapping coverts fill the inner half and hide hard joins.
-            for (int i = 0; i < 9; i++) {
-                float fan = i / 8.0f;
-                float rootX = side * (0.12f + fan * 0.12f);
-                float rootY = 1.31f - fan * 0.045f;
-                float tipX = side * (0.36f + fan * 0.56f);
-                float tipY = 1.52f - fan * 0.31f + flap * 0.045f;
-                float rootZ = -0.225f - fan * 0.01f;
-                float tipZ = rootZ - 0.025f;
+            // Fine luminous streamers drift from the wing tips continuously.
+            drawCurve(consumer, matrix, yaw, side,
+                    1.22f, 1.78f + lift, 1.82f, 1.88f + (float) Math.sin(seconds * 0.8 + side) * 0.12f,
+                    2.02f, 1.36f + (float) Math.sin(seconds * 0.7 + side) * 0.10f,
+                    -0.205f, 0.018f, 0.42f, 0.86f, 1.0f, 0.34f, seconds, 0.8 + side);
+            drawCurve(consumer, matrix, yaw, side,
+                    1.27f, 1.02f - lift * 0.4f, 1.68f, 0.88f,
+                    1.92f, 0.70f + (float) Math.sin(seconds * 0.65 + side * 2.0) * 0.09f,
+                    -0.190f, 0.012f, 0.70f, 0.58f, 1.0f, 0.29f, seconds, 2.3 + side);
 
-                drawFeather(consumer, matrix, yaw,
-                        rootX, rootY, rootZ,
-                        (rootX + tipX) * 0.5f,
-                        rootY + (tipY - rootY) * 0.60f + 0.09f,
-                        rootZ - 0.015f,
-                        tipX, tipY, tipZ,
-                        0.072f - fan * 0.010f,
-                        0.92f, 0.97f, 1.0f, 0.54f);
-            }
-
-            drawQuill(consumer, matrix, yaw, side, flap, seconds);
+            // Tiny four-point crystal glints on the wing surface.
+            drawWingSparkle(consumer, matrix, yaw, side * 0.83f, 1.82f + lift, -0.345f, 0.052f, 0.78f);
+            drawWingSparkle(consumer, matrix, yaw, side * 1.28f, 1.42f + lift, -0.328f, 0.039f, 0.66f);
+            drawWingSparkle(consumer, matrix, yaw, side * 0.87f, 0.91f - lift, -0.315f, 0.045f, 0.72f);
         }
     }
 
-    private static void drawWingMembrane(
+    /** Draws a tapered, curved crystal petal as a softly glowing layered mesh. */
+    private static void drawCrystalPetal(
             VertexConsumer consumer,
             MatrixStack.Entry matrix,
             double yaw,
             int side,
-            float flap
+            float x0, float y0,
+            float cx, float cy,
+            float x1, float y1,
+            float width,
+            float z,
+            float red, float green, float blue, float alpha,
+            float breathing,
+            double seconds,
+            double phase
     ) {
-        float[][] quad = {
-                {side * 0.10f, 1.33f, -0.18f},
-                {side * 0.49f, 1.74f + flap * 0.035f, -0.245f},
-                {side * 1.18f, 1.05f + flap * 0.12f, -0.27f},
-                {side * 0.57f, 0.92f + flap * 0.045f, -0.21f}
-        };
-        emitQuad(consumer, matrix, quad, yaw, 0.77f, 0.86f, 0.98f, 0.085f);
-        float[][] reverse = {quad[0], quad[3], quad[2], quad[1]};
-        emitQuad(consumer, matrix, reverse, yaw, 0.77f, 0.86f, 0.98f, 0.05f);
+        drawPetalLayer(consumer, matrix, yaw, side, x0, y0, cx, cy, x1, y1,
+                width * 1.38f, z + 0.012f, red, green, blue, alpha * 0.18f,
+                breathing, seconds, phase);
+        drawPetalLayer(consumer, matrix, yaw, side, x0, y0, cx, cy, x1, y1,
+                width, z, red, green, blue, alpha,
+                breathing, seconds, phase);
+        drawPetalLayer(consumer, matrix, yaw, side, x0, y0, cx, cy, x1, y1,
+                width * 0.075f, z - 0.012f, 0.92f, 0.98f, 1.0f, alpha * 0.82f,
+                breathing, seconds, phase);
     }
 
-    /** Curved tapered feather made from short quad strips along a quadratic Bezier centreline. */
-    private static void drawFeather(
+    private static void drawPetalLayer(
             VertexConsumer consumer,
             MatrixStack.Entry matrix,
             double yaw,
-            float x0, float y0, float z0,
-            float cx, float cy, float cz,
-            float x1, float y1, float z1,
+            int side,
+            float x0, float y0,
+            float cx, float cy,
+            float x1, float y1,
             float maxWidth,
-            float red, float green, float blue, float alpha
+            float z,
+            float red, float green, float blue, float alpha,
+            float breathing,
+            double seconds,
+            double phase
     ) {
-        float lastLeftX = 0.0f;
-        float lastLeftY = 0.0f;
-        float lastLeftZ = 0.0f;
-        float lastRightX = 0.0f;
-        float lastRightY = 0.0f;
-        float lastRightZ = 0.0f;
+        float previousLeftX = 0.0f;
+        float previousLeftY = 0.0f;
+        float previousRightX = 0.0f;
+        float previousRightY = 0.0f;
+        float previousZ = z;
 
-        for (int step = 0; step <= FEATHER_STEPS; step++) {
-            float t = step / (float) FEATHER_STEPS;
-            float oneMinus = 1.0f - t;
+        for (int i = 0; i <= PETAL_STEPS; i++) {
+            float t = i / (float) PETAL_STEPS;
+            float inverse = 1.0f - t;
+            float x = inverse * inverse * x0 + 2.0f * inverse * t * cx + t * t * x1;
+            float y = inverse * inverse * y0 + 2.0f * inverse * t * cy + t * t * y1;
+            y += breathing * 0.018f * t + (float) Math.sin(seconds * 1.1 + phase + t * 2.0) * 0.008f;
 
-            float x = oneMinus * oneMinus * x0 + 2.0f * oneMinus * t * cx + t * t * x1;
-            float y = oneMinus * oneMinus * y0 + 2.0f * oneMinus * t * cy + t * t * y1;
-            float z = oneMinus * oneMinus * z0 + 2.0f * oneMinus * t * cz + t * t * z1;
+            float dx = 2.0f * inverse * (cx - x0) + 2.0f * t * (x1 - cx);
+            float dy = 2.0f * inverse * (cy - y0) + 2.0f * t * (y1 - cy);
+            float length = Math.max(0.0001f, (float) Math.sqrt(dx * dx + dy * dy));
+            float nx = -dy / length;
+            float ny = dx / length;
+            float envelope = (float) Math.pow(Math.sin(Math.PI * t), 0.72);
+            float halfWidth = maxWidth * (0.055f + 0.945f * envelope);
 
-            float tangentX = 2.0f * oneMinus * (cx - x0) + 2.0f * t * (x1 - cx);
-            float tangentY = 2.0f * oneMinus * (cy - y0) + 2.0f * t * (y1 - cy);
-            float tangentLength = Math.max(0.0001f,
-                    (float) Math.sqrt(tangentX * tangentX + tangentY * tangentY));
-            float normalX = -tangentY / tangentLength;
-            float normalY = tangentX / tangentLength;
+            float leftX = x + nx * halfWidth;
+            float leftY = y + ny * halfWidth;
+            float rightX = x - nx * halfWidth;
+            float rightY = y - ny * halfWidth;
 
-            float envelope = (float) Math.pow(Math.sin(Math.PI * t), 0.62);
-            float width = maxWidth * (0.035f + 0.965f * envelope) * (0.82f + 0.18f * t);
-
-            float leftX = x + normalX * width;
-            float leftY = y + normalY * width;
-            float rightX = x - normalX * width;
-            float rightY = y - normalY * width;
-
-            if (step > 0) {
-                float fade = Math.max(0.06f, (float) Math.sin(Math.PI * (t - 0.5f / FEATHER_STEPS)));
+            if (i > 0) {
+                float fade = 0.26f + 0.74f * envelope;
                 float a = alpha * fade;
                 float[][] strip = {
-                        {lastLeftX, lastLeftY, lastLeftZ},
-                        {leftX, leftY, z},
-                        {rightX, rightY, z},
-                        {lastRightX, lastRightY, lastRightZ}
+                        {side * previousLeftX, previousLeftY, previousZ},
+                        {side * leftX, leftY, z},
+                        {side * rightX, rightY, z},
+                        {side * previousRightX, previousRightY, previousZ}
                 };
                 emitQuad(consumer, matrix, strip, yaw, red, green, blue, a);
-                float[][] reverse = {strip[0], strip[3], strip[2], strip[1]};
-                emitQuad(consumer, matrix, reverse, yaw, red, green, blue, a * 0.82f);
+                emitQuad(consumer, matrix, new float[][]{strip[0], strip[3], strip[2], strip[1]},
+                        yaw, red, green, blue, a * 0.88f);
             }
 
-            lastLeftX = leftX;
-            lastLeftY = leftY;
-            lastLeftZ = z;
-            lastRightX = rightX;
-            lastRightY = rightY;
-            lastRightZ = z;
+            previousLeftX = leftX;
+            previousLeftY = leftY;
+            previousRightX = rightX;
+            previousRightY = rightY;
+            previousZ = z;
         }
     }
 
-    private static void drawQuill(
+    /** A thin animated curved ribbon used for veins and the non-combat wing streamers. */
+    private static void drawCurve(
             VertexConsumer consumer,
             MatrixStack.Entry matrix,
             double yaw,
             int side,
-            float flap,
-            double seconds
+            float x0, float y0,
+            float cx, float cy,
+            float x1, float y1,
+            float z,
+            float width,
+            float red, float green, float blue, float alpha,
+            double seconds,
+            double phase
     ) {
-        for (int i = 0; i < 8; i++) {
-            float t0 = i / 8.0f;
-            float t1 = (i + 1.0f) / 8.0f;
-            float x0 = side * (0.16f + t0 * 0.73f);
-            float x1 = side * (0.16f + t1 * 0.73f);
-            float y0 = 1.36f + (float) Math.sin(t0 * Math.PI) * 0.12f + flap * (0.03f + t0 * 0.05f);
-            float y1 = 1.36f + (float) Math.sin(t1 * Math.PI) * 0.12f + flap * (0.03f + t1 * 0.05f);
-            float z = -0.255f - (float) Math.sin(seconds * 0.7 + t0 * 2.0) * 0.002f;
-            float width = 0.0065f * (1.0f - t0 * 0.45f);
-            float[][] quad = {
-                    {x0, y0 - width, z},
-                    {x1, y1 - width, z},
-                    {x1, y1 + width, z},
-                    {x0, y0 + width, z}
-            };
-            emitQuad(consumer, matrix, quad, yaw, 1.0f, 0.91f, 0.68f, 0.55f);
+        float oldLeftX = 0.0f;
+        float oldLeftY = 0.0f;
+        float oldRightX = 0.0f;
+        float oldRightY = 0.0f;
+
+        for (int i = 0; i <= PETAL_STEPS; i++) {
+            float t = i / (float) PETAL_STEPS;
+            float inverse = 1.0f - t;
+            float x = inverse * inverse * x0 + 2.0f * inverse * t * cx + t * t * x1;
+            float y = inverse * inverse * y0 + 2.0f * inverse * t * cy + t * t * y1;
+            float wave = (float) Math.sin(seconds * 1.7 + phase + t * 4.0) * 0.018f;
+            y += wave * t;
+
+            float dx = 2.0f * inverse * (cx - x0) + 2.0f * t * (x1 - cx);
+            float dy = 2.0f * inverse * (cy - y0) + 2.0f * t * (y1 - cy);
+            float length = Math.max(0.0001f, (float) Math.sqrt(dx * dx + dy * dy));
+            float nx = -dy / length;
+            float ny = dx / length;
+            float taper = (float) Math.pow(Math.sin(Math.PI * t), 0.55);
+            float halfWidth = width * (0.08f + 0.92f * taper);
+            float leftX = x + nx * halfWidth;
+            float leftY = y + ny * halfWidth;
+            float rightX = x - nx * halfWidth;
+            float rightY = y - ny * halfWidth;
+
+            if (i > 0) {
+                float a = alpha * (0.20f + 0.80f * taper);
+                float[][] strip = {
+                        {side * oldLeftX, oldLeftY, z},
+                        {side * leftX, leftY, z},
+                        {side * rightX, rightY, z},
+                        {side * oldRightX, oldRightY, z}
+                };
+                emitQuad(consumer, matrix, strip, yaw, red, green, blue, a);
+                emitQuad(consumer, matrix, new float[][]{strip[0], strip[3], strip[2], strip[1]},
+                        yaw, red, green, blue, a * 0.82f);
+            }
+
+            oldLeftX = leftX;
+            oldLeftY = leftY;
+            oldRightX = rightX;
+            oldRightY = rightY;
         }
+    }
+
+    private static void drawWingSparkle(
+            VertexConsumer consumer,
+            MatrixStack.Entry matrix,
+            double yaw,
+            float x,
+            float y,
+            float z,
+            float size,
+            float alpha
+    ) {
+        float[][] vertical = {
+                {x, y - size, z},
+                {x + size * 0.18f, y, z},
+                {x, y + size, z},
+                {x - size * 0.18f, y, z}
+        };
+        float[][] horizontal = {
+                {x - size * 0.60f, y, z - 0.002f},
+                {x, y + size * 0.16f, z - 0.002f},
+                {x + size * 0.60f, y, z - 0.002f},
+                {x, y - size * 0.16f, z - 0.002f}
+        };
+        emitQuad(consumer, matrix, vertical, yaw, 0.94f, 0.99f, 1.0f, alpha);
+        emitQuad(consumer, matrix, horizontal, yaw, 1.0f, 0.92f, 0.78f, alpha * 0.78f);
     }
 
     private static void drawHalo(
@@ -254,25 +328,29 @@ public final class WingRenderer {
             float bob,
             double seconds
     ) {
-        float y = 2.08f + bob;
-        float rotation = (float) (seconds * 0.16);
+        // Raised well clear of the head, with a broader luminous outer ring.
+        float y = 2.48f + bob;
+        float rotation = (float) (seconds * 0.21);
 
-        drawRing(consumer, matrix, yaw, y, 0.285f, 0.205f, rotation,
-                1.0f, 0.72f, 0.25f, 0.030f * pulse);
-        drawRing(consumer, matrix, yaw, y + 0.003f, 0.285f, 0.205f, rotation,
-                1.0f, 0.78f, 0.34f, 0.095f * pulse);
-        drawRing(consumer, matrix, yaw, y + 0.006f, 0.285f, 0.205f, rotation,
-                1.0f, 0.88f, 0.54f, 0.58f * pulse);
-        drawRing(consumer, matrix, yaw, y + 0.009f, 0.276f, 0.196f, rotation,
-                1.0f, 0.98f, 0.79f, 0.88f * pulse);
+        drawRing(consumer, matrix, yaw, y, 0.315f, 0.225f, rotation,
+                1.0f, 0.62f, 0.16f, 0.045f * pulse);
+        drawRing(consumer, matrix, yaw, y + 0.004f, 0.315f, 0.225f, rotation,
+                1.0f, 0.76f, 0.28f, 0.16f * pulse);
+        drawRing(consumer, matrix, yaw, y + 0.008f, 0.306f, 0.216f, rotation,
+                1.0f, 0.88f, 0.50f, 0.72f * pulse);
+        drawRing(consumer, matrix, yaw, y + 0.012f, 0.296f, 0.207f, rotation,
+                1.0f, 0.99f, 0.82f, 0.94f * pulse);
 
-        for (int i = 0; i < 6; i++) {
-            double angle = i * (Math.PI * 2.0 / 6.0) + seconds * 0.23;
-            float x = (float) Math.cos(angle) * 0.285f;
-            float z = (float) Math.sin(angle) * 0.205f;
-            drawHaloGlint(consumer, matrix, yaw, x, y + 0.013f, z,
-                    0.026f * pulse, 0.98f * pulse);
+        for (int i = 0; i < 8; i++) {
+            double angle = i * (Math.PI * 2.0 / 8.0) + seconds * 0.31;
+            float x = (float) Math.cos(angle) * 0.315f;
+            float z = (float) Math.sin(angle) * 0.225f;
+            drawHaloGlint(consumer, matrix, yaw, x, y + 0.018f, z,
+                    0.022f * pulse, 0.95f * pulse);
         }
+
+        // A tiny floating jewel above the ring makes the extra height intentional.
+        drawWingSparkle(consumer, matrix, yaw, 0.0f, y + 0.095f, 0.0f, 0.055f, 0.72f * pulse);
     }
 
     private static void drawRing(
@@ -288,12 +366,11 @@ public final class WingRenderer {
             float blue,
             float alpha
     ) {
-        float thickness = 0.0035f + alpha * 0.018f;
+        float thickness = 0.004f + alpha * 0.020f;
 
         for (int i = 0; i < RING_SEGMENTS; i++) {
             double a0 = i * (Math.PI * 2.0 / RING_SEGMENTS) + rotation;
             double a1 = (i + 1) * (Math.PI * 2.0 / RING_SEGMENTS) + rotation;
-
             float cos0 = (float) Math.cos(a0);
             float sin0 = (float) Math.sin(a0);
             float cos1 = (float) Math.cos(a1);
@@ -344,7 +421,6 @@ public final class WingRenderer {
         for (float[] point : quad) {
             float worldX = (float) (point[0] * cos - point[2] * sin);
             float worldZ = (float) (point[0] * sin + point[2] * cos);
-
             consumer.vertex(matrix, worldX, point[1], worldZ)
                     .color(red, green, blue, alpha);
         }

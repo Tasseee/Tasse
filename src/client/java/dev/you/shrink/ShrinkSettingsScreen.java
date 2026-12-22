@@ -37,7 +37,7 @@ public final class ShrinkSettingsScreen extends Screen {
                 value -> ShrinkConfig.puddlesEnabled = value);
         addToggle(xLeft, toggleY + rowGap * 2, columnWidth, "Kill-Animation", () -> ShrinkConfig.killAnimationEnabled,
                 value -> ShrinkConfig.killAnimationEnabled = value);
-        addToggle(xLeft, toggleY + rowGap * 3, columnWidth, "Engelsflügel", () -> ShrinkConfig.wingsEnabled,
+        addToggle(xLeft, toggleY + rowGap * 3, columnWidth, "Kristallflügel", () -> ShrinkConfig.wingsEnabled,
                 value -> ShrinkConfig.wingsEnabled = value);
 
         addToggle(xRight, toggleY, columnWidth, "Halo", () -> ShrinkConfig.haloEnabled,
