@@ -117,7 +117,7 @@ public final class WorldSparks {
             float sizePulse = 0.84f + 0.16f * (float) Math.sin(
                     ageSeconds * star.twinkleSpeed * 0.83 + star.phase * 1.7
             );
-            float size = star.size * sizePulse;
+            float size = star.size * sizePulse * ShrinkConfig.starSize;
 
             // At noon the sparkles nearly disappear; after sunset they glow softly.
             float alpha = (0.012f + 0.36f * night) * twinkle * ShrinkConfig.starIntensity;
