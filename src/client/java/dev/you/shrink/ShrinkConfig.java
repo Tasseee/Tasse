@@ -22,12 +22,14 @@ public final class ShrinkConfig {
     public static boolean haloEnabled = true;
     public static boolean worldSparksEnabled = true;
     public static boolean groundMistEnabled = true;
+    public static boolean hideWingsInFirstPerson = true;
 
     public static float puddleIntensity = 0.85f;
     public static float killIntensity = 1.0f;
     public static float wingScale = 1.0f;
     public static float starDensity = 1.0f;
     public static float starIntensity = 1.0f;
+    public static float starSize = 1.0f;
     public static float mistIntensity = 1.0f;
     public static float mistRange = 1.0f;
 
@@ -51,12 +53,14 @@ public final class ShrinkConfig {
             haloEnabled = getBoolean(properties, "haloEnabled", true);
             worldSparksEnabled = getBoolean(properties, "worldSparksEnabled", true);
             groundMistEnabled = getBoolean(properties, "groundMistEnabled", true);
+            hideWingsInFirstPerson = getBoolean(properties, "hideWingsInFirstPerson", true);
 
             puddleIntensity = getFloat(properties, "puddleIntensity", 0.85f, 0.2f, 1.4f);
             killIntensity = getFloat(properties, "killIntensity", 1.0f, 0.35f, 1.5f);
             wingScale = getFloat(properties, "wingScale", 1.0f, 0.55f, 1.5f);
             starDensity = getFloat(properties, "starDensity", 1.0f, 0.2f, 1.0f);
             starIntensity = getFloat(properties, "starIntensity", 1.0f, 0.25f, 1.5f);
+            starSize = getFloat(properties, "starSize", 1.0f, 0.5f, 1.5f);
             mistIntensity = getFloat(properties, "mistIntensity", 1.0f, 0.25f, 1.5f);
             mistRange = getFloat(properties, "mistRange", 1.0f, 0.65f, 1.35f);
         } catch (IOException exception) {
@@ -72,12 +76,14 @@ public final class ShrinkConfig {
         haloEnabled = true;
         worldSparksEnabled = true;
         groundMistEnabled = true;
+        hideWingsInFirstPerson = true;
 
         puddleIntensity = 0.85f;
         killIntensity = 1.0f;
         wingScale = 1.0f;
         starDensity = 1.0f;
         starIntensity = 1.0f;
+        starSize = 1.0f;
         mistIntensity = 1.0f;
         mistRange = 1.0f;
         save();
@@ -93,12 +99,14 @@ public final class ShrinkConfig {
         properties.setProperty("haloEnabled", Boolean.toString(haloEnabled));
         properties.setProperty("worldSparksEnabled", Boolean.toString(worldSparksEnabled));
         properties.setProperty("groundMistEnabled", Boolean.toString(groundMistEnabled));
+        properties.setProperty("hideWingsInFirstPerson", Boolean.toString(hideWingsInFirstPerson));
 
         properties.setProperty("puddleIntensity", Float.toString(puddleIntensity));
         properties.setProperty("killIntensity", Float.toString(killIntensity));
         properties.setProperty("wingScale", Float.toString(wingScale));
         properties.setProperty("starDensity", Float.toString(starDensity));
         properties.setProperty("starIntensity", Float.toString(starIntensity));
+        properties.setProperty("starSize", Float.toString(starSize));
         properties.setProperty("mistIntensity", Float.toString(mistIntensity));
         properties.setProperty("mistRange", Float.toString(mistRange));
 
