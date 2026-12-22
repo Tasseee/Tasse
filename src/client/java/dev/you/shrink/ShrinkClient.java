@@ -1,6 +1,5 @@
 package dev.you.shrink;
 
-import dev.you.shrink.mixin.RenderLayersAccessor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -9,6 +8,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
@@ -114,9 +114,7 @@ public final class ShrinkClient implements ClientModInitializer {
          */
         Vec3d cameraPos = context.gameRenderer().getCamera().getCameraPos();
         MatrixStack matrices = context.matrices();
-        VertexConsumer consumer = context.consumers().getBuffer(
-                RenderLayersAccessor.shrink$getDebugFilledBox()
-        );
+        VertexConsumer consumer = context.consumers().getBuffer(RenderLayers.debugQuads());
 
         for (BreakTracker.BreakAnimation animation : animations) {
             float progress = Math.min(
@@ -125,10 +123,11 @@ public final class ShrinkClient implements ClientModInitializer {
                             / (float) BreakTracker.ANIMATION_DURATION_NANOS
             );
 
-            float scale = 1.0f - progress;
-            float alpha = scale;
+            float remaining = 1.0f - progress;
+            float scale = (float) Math.pow(remaining, 1.18);
+            float alpha = (float) Math.pow(remaining, 1.35);
 
-            if (scale <= 0.0f) {
+            if (scale <= 0.001f || alpha <= 0.001f) {
                 continue;
             }
 
@@ -142,9 +141,23 @@ public final class ShrinkClient implements ClientModInitializer {
                     animation.pos().getY() - cameraPos.y + 0.5,
                     animation.pos().getZ() - cameraPos.z + 0.5
             );
-            matrices.scale(scale, scale, scale);
 
-            drawCube(consumer, matrices.peek(), red, green, blue, alpha);
+            // A broad low-alpha shell softens the cube silhouette.
+            matrices.push();
+            matrices.scale(scale * 1.13f, scale * 1.13f, scale * 1.13f);
+            drawCube(
+                    consumer,
+                    matrices.peek(),
+                    Math.min(1.0f, red * 0.78f + 0.22f),
+                    Math.min(1.0f, green * 0.78f + 0.22f),
+                    Math.min(1.0f, blue * 0.78f + 0.22f),
+                    alpha * 0.12f
+            );
+            matrices.pop();
+
+            // The original block color remains in the core and eases into the center.
+            matrices.scale(scale, scale, scale);
+            drawCube(consumer, matrices.peek(), red, green, blue, alpha * 0.82f);
             matrices.pop();
         }
     }
