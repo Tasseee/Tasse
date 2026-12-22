@@ -70,7 +70,7 @@ public final class ShrinkClient implements ClientModInitializer {
          * camera is exposed by its GameRenderer; coordinates below are still
          * converted to camera-relative positions before submitting vertices.
          */
-        Vec3d cameraPos = context.gameRenderer().getCamera().getPos();
+        Vec3d cameraPos = context.gameRenderer().getCamera().getCameraPos();
         MatrixStack matrices = context.matrices();
         VertexConsumer consumer = context.consumers().getBuffer(
                 RenderLayersAccessor.shrink$getDebugFilledBox()
