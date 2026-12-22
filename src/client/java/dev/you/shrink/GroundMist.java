@@ -26,10 +26,12 @@ public final class GroundMist {
     private static final long GRID_REFRESH_NANOS = 300_000_000L;
 
     private static final LayerStyle[] STYLES = {
-            new LayerStyle(0.55, 0.050f, 0.018, 0.021, 0.2),
-            new LayerStyle(0.82, 0.068f, 0.025, -0.016, 1.7),
-            new LayerStyle(1.12, 0.086f, -0.019, 0.029, 3.1),
-            new LayerStyle(1.43, 0.108f, 0.032, 0.012, 4.6)
+            // The height values include the solid floor block's top face (+1),
+            // leaving the four mist bands 0.55 to 1.43 blocks above the ground.
+            new LayerStyle(1.55, 0.050f, 0.018, 0.021, 0.2),
+            new LayerStyle(1.82, 0.068f, 0.025, -0.016, 1.7),
+            new LayerStyle(2.12, 0.086f, -0.019, 0.029, 3.1),
+            new LayerStyle(2.43, 0.108f, 0.032, 0.012, 4.6)
     };
 
     private static final List<LayerMesh> MESHES = new ArrayList<>(LAYER_COUNT);
@@ -170,7 +172,7 @@ public final class GroundMist {
         }
 
         // PRÜFEN: MOTION_BLOCKING_NO_LEAVES finds a stable ground surface beneath the mist.
-        BlockPos column = BlockPos.of(blockX, world.getBottomY(), blockZ);
+        BlockPos column = new BlockPos(blockX, world.getBottomY(), blockZ);
         BlockPos surface = world.getTopPosition(
                 Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
                 column
