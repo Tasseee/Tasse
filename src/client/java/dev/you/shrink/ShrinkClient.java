@@ -87,7 +87,6 @@ public final class ShrinkClient implements ClientModInitializer {
                 WingRenderer.render(context);
             }
             WorldSparks.render(context);
-            SwingTrail.render(context);
             GroundMist.render(context);
         });
     }
