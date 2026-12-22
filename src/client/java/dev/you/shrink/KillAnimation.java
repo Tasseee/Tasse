@@ -83,7 +83,8 @@ public final class KillAnimation {
      */
     public static void start(PlayerEntity player) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.world == null || client.player == null || player == client.player) {
+        if (!ShrinkConfig.killAnimationEnabled
+                || client.world == null || client.player == null || player == client.player) {
             return;
         }
 
@@ -135,6 +136,13 @@ public final class KillAnimation {
     public static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
 
+        if (!ShrinkConfig.killAnimationEnabled) {
+            ACTIVE.clear();
+            flashStartedAtNanos = Long.MIN_VALUE;
+            trackedWorld = client.world;
+            return;
+        }
+
         if (client.world == null || client.world != trackedWorld) {
             ACTIVE.clear();
             trackedWorld = client.world;
@@ -173,7 +181,7 @@ public final class KillAnimation {
                     continue;
                 }
 
-                float alpha = shardAlpha(ageNanos);
+                float alpha = Math.min(1.0f, shardAlpha(ageNanos) * ShrinkConfig.killIntensity);
                 if (alpha <= 0.005f) {
                     continue;
                 }
@@ -541,6 +549,10 @@ public final class KillAnimation {
     }
 
     private static void renderFlash(DrawContext context, RenderTickCounter tickCounter) {
+        if (!ShrinkConfig.killAnimationEnabled) {
+            flashStartedAtNanos = Long.MIN_VALUE;
+            return;
+        }
         if (flashStartedAtNanos == Long.MIN_VALUE) {
             return;
         }
@@ -551,7 +563,8 @@ public final class KillAnimation {
         }
 
         float progress = age / (float) FLASH_NANOS;
-        float alpha = 0.46f * (1.0f - progress) * (1.0f - progress);
+        float alpha = Math.min(0.7f,
+                0.46f * (1.0f - progress) * (1.0f - progress) * ShrinkConfig.killIntensity);
         int color = (Math.round(alpha * 255.0f) << 24) | 0x00FFFFFF;
 
         context.fill(
