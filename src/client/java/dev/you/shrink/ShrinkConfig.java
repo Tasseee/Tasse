@@ -68,6 +68,27 @@ public final class ShrinkConfig {
         }
     }
 
+    public static void resetDefaults() {
+        shrinkEnabled = true;
+        puddlesEnabled = true;
+        killAnimationEnabled = true;
+        wingsEnabled = true;
+        haloEnabled = true;
+        worldSparksEnabled = true;
+        swingTrailEnabled = true;
+        groundMistEnabled = true;
+
+        puddleIntensity = 0.85f;
+        killIntensity = 1.0f;
+        wingScale = 1.0f;
+        swingTrailScale = 1.0f;
+        starDensity = 1.0f;
+        starIntensity = 1.0f;
+        mistIntensity = 1.0f;
+        mistRange = 1.0f;
+        save();
+    }
+
     public static void save() {
         Properties properties = new Properties();
 
