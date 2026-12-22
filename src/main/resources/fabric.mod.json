@@ -3,12 +3,11 @@
   "id": "shrink",
   "version": "${version}",
   "name": "Shrink",
-  "description": "Client-side celestial cosmetics: textured block shrink, feather wings, halo, golden motes, mist and rain reflections.",
+  "description": "Client-side celestial cosmetics with a golden weapon-swing trail, crystal wings, halo, stars, mist and rain reflections.",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "dev.you.shrink.ShrinkClient",
-      "de.example.goldtrail.GoldenSwingTrailClient"
+      "dev.you.shrink.ShrinkClient"
     ]
   },
   "mixins": [
