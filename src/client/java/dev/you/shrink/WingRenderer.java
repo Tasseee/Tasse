@@ -57,7 +57,7 @@ public final class WingRenderer {
 
         // Hide the complete angel accessory in first person so no feather or halo
         // can enter the player's view while looking down or turning quickly.
-        if (firstPerson) {
+        if (firstPerson && ShrinkConfig.hideWingsInFirstPerson) {
             matrices.pop();
             return;
         }
