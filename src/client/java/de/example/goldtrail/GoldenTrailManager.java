@@ -10,10 +10,10 @@ import java.util.Deque;
 
 public final class GoldenTrailManager {
 
-    public static final long LIFETIME_NANOS = 560_000_000L;
-    public static final long DRAW_GROW_NANOS = 165_000_000L;
+    public static final long LIFETIME_NANOS = 720_000_000L;
+    public static final long DRAW_GROW_NANOS = 185_000_000L;
 
-    private static final int MAX_TRAILS = 4;
+    private static final int MAX_TRAILS = 5;
     private static final Deque<SlashTrail> ACTIVE =
             new ArrayDeque<>();
 
@@ -80,16 +80,16 @@ public final class GoldenTrailManager {
         Vec3d point(double progress) {
 
             double angle =
-                    (progress - 0.5) * Math.PI * 0.92;
+                    (progress - 0.5) * Math.PI * 0.98;
 
-            double radius = 0.66 * size;
+            double radius = 0.70 * size;
 
-            double side = Math.sin(angle) * radius * 1.02;
+            double side = Math.sin(angle) * radius * 1.05;
 
             double height =
-                    (Math.cos(angle) - 0.46) * radius;
+                    (Math.cos(angle) - 0.44) * radius;
 
-            double slant = side * 0.16;
+            double slant = side * 0.18;
 
             return origin
                     .add(right.multiply(side))
