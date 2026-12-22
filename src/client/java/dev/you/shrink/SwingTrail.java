@@ -43,7 +43,7 @@ public final class SwingTrail {
      */
     public static void start(ClientPlayerEntity player) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (player == null || client.player != player) {
+        if (player == null || client.player != player || !ShrinkConfig.swingTrailEnabled) {
             return;
         }
 
@@ -66,7 +66,8 @@ public final class SwingTrail {
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = client.player;
 
-        if (client.world == null || player == null || player.getId() != playerEntityId) {
+        if (client.world == null || player == null || !ShrinkConfig.swingTrailEnabled
+                || player.getId() != playerEntityId) {
             clear();
             return;
         }
@@ -201,7 +202,8 @@ public final class SwingTrail {
         float endTaper = taper(to.progress);
         float middleProgress = (float) ((from.progress + to.progress) * 0.5);
         float fullness = 0.30f + 0.70f * (float) Math.sin(Math.PI * middleProgress);
-        float baseHalfWidth = (0.030f + 0.025f * fullness) * fade;
+        float baseHalfWidth = (0.030f + 0.025f * fullness)
+                * fade * ShrinkConfig.swingTrailScale;
 
         Vec3d a = from.position.subtract(cameraPos);
         Vec3d b = to.position.subtract(cameraPos);
