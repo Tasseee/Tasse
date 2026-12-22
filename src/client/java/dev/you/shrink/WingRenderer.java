@@ -54,11 +54,15 @@ public final class WingRenderer {
                 playerPos.z - cameraPos.z
         );
 
-        if (!firstPerson) {
-            float flap = (float) Math.sin(seconds * Math.PI * 2.0 * 1.5);
-            drawWingPair(consumer, matrices.peek(), yaw, flap);
+        // Hide the complete angel accessory in first person so no feather or halo
+        // can enter the player's view while looking down or turning quickly.
+        if (firstPerson) {
+            matrices.pop();
+            return;
         }
 
+        float flap = (float) Math.sin(seconds * Math.PI * 2.0 * 1.5);
+        drawWingPair(consumer, matrices.peek(), yaw, flap);
         drawHalo(consumer, matrices.peek(), yaw, pulse, haloBob);
 
         matrices.pop();
