@@ -20,6 +20,7 @@ public abstract class MinecraftClientMixin {
             CallbackInfoReturnable<Boolean> cir) {
 
         MinecraftClient client = (MinecraftClient) (Object) this;
-        GoldenTrailManager.spawn(client);
+        float tickProgress = client.getRenderTickCounter().getTickProgress(false);
+        GoldenTrailManager.spawn(client, tickProgress);
     }
 }
