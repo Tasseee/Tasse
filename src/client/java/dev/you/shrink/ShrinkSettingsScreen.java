@@ -51,6 +51,9 @@ public final class ShrinkSettingsScreen extends Screen {
         addToggle(xRight, toggleY + rowGap * 3, columnWidth, "Flügel in First Person aus",
                 () -> ShrinkConfig.hideWingsInFirstPerson,
                 value -> ShrinkConfig.hideWingsInFirstPerson = value);
+        addToggle(xRight, toggleY + rowGap * 4, columnWidth, "Milchglas (nur du)",
+                () -> ShrinkConfig.milkyGlassSelfEnabled,
+                value -> ShrinkConfig.milkyGlassSelfEnabled = value);
 
         int sliderY = top + 210;
         int sliderGap = 27;
