@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import net.fabricmc.fabric.api.renderer.v1.render.FabricBlockRenderManager;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.OverlayTexture;
@@ -123,15 +124,19 @@ public final class ShrinkClient implements ClientModInitializer {
 
             int light = WorldRenderer.getLightmapCoordinates(client.world, pos);
 
-            // Render the captured model as a free-standing object. The vanilla entity
-            // path uses an empty block view, so neighboring world blocks cannot cull
-            // its side faces while the server is still processing the break.
-            client.getBlockRenderManager().renderBlockAsEntity(
+            // Use Fabric's context-aware model path: it keeps the block's real baked
+            // 3D geometry, handles models spanning multiple render layers, and supplies
+            // the original world position for contextual/custom block models. The
+            // matrix above uniformly contracts the complete model on X, Y and Z around
+            // the block center, so every face moves inward together (never as a flat quad).
+            ((FabricBlockRenderManager) client.getBlockRenderManager()).renderBlockAsEntity(
                     animation.state(),
                     matrices,
                     context.consumers(),
                     light,
-                    OverlayTexture.DEFAULT_UV
+                    OverlayTexture.DEFAULT_UV,
+                    client.world,
+                    pos
             );
 
             matrices.pop();
