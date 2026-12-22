@@ -3,7 +3,7 @@
   "id": "shrink",
   "version": "${version}",
   "name": "Shrink",
-  "description": "Client-side block break animation: blocks shrink into their center and fade out.",
+  "description": "Client-side celestial cosmetics: textured block shrink, feather wings, halo, golden motes, mist and rain reflections.",
   "environment": "client",
   "entrypoints": {
     "client": [

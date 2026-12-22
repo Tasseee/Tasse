@@ -1,8 +1,17 @@
 # Shrink
 
-Client-only Fabric mod for Minecraft 1.21.11. When the local player successfully
-breaks a block, a textureless cube matching the block's map color shrinks toward
-the block center and fades out over 400 ms.
+A client-only Fabric cosmetics mod for Minecraft 1.21.11 with a coordinated celestial visual theme.
+
+## Effects
+
+- Original block models and atlas textures shrink toward their exact center when the local player breaks a block.
+- Layered feather wings with a gentle flap animation and a bright multi-ring golden halo.
+- Larger golden star motes with long, fading light trails.
+- Rain puddles with stronger sky-tinted reflections and expanding ripples.
+- Four drifting layers of soft ground mist.
+- A custom remote-player skin-fragment effect on death.
+
+All effects are client-side. The in-game settings panel opens with **Right Shift** and saves changes to `.minecraft/config/shrink-client.properties`.
 
 ## Fixed toolchain
 
@@ -18,20 +27,10 @@ the block center and fades out over 400 ms.
 
 Run:
 
-    gradle --no-daemon build
+    gradle --no-daemon clean build
 
-The resulting mod jar is written to `build/libs/`. GitHub Actions performs the
-same build for pushes to `main`, pull requests, and manual workflow dispatches.
+The resulting mod jar is written to `build/libs/`. GitHub Actions performs the same build for pushes to `main`, pull requests, and manual workflow dispatches.
 
-## 1.21.11 rendering API note
+## Rendering
 
-Fabric API 0.141.1+1.21.11 does not provide the legacy
-`WorldRenderEvents.AFTER_TRANSLUCENT` event or the old
-`WorldRenderContext.camera()` accessor. This version uses
-`WorldRenderEvents.END_MAIN`, which is invoked after translucent terrain and
-before particles, and obtains the camera position through
-`context.gameRenderer().getCamera().getPos()`.
-
-The local player's break is detected by mixing into
-`ClientPlayerInteractionManager.breakBlock`; it is not inferred from server
-block-update packets.
+All world effects share one Fabric `WorldRenderEvents.END_MAIN` callback. The block-shrink effect uses Fabric's contextual block renderer so the original baked model, block atlas texture, and biome tint remain intact.

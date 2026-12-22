@@ -26,14 +26,14 @@ import java.util.Random;
  * this class does not register a second world-render listener.
  */
 public final class PuddleRenderer {
-    private static final int MAX_PUDDLES = 40;
+    private static final int MAX_PUDDLES = 48;
     private static final int SCAN_RADIUS = 16;
     private static final int SCAN_STEP = 2;
     private static final long REBUILD_INTERVAL_NANOS = 2_500_000_000L;
-    private static final long RIPPLE_LIFETIME_NANOS = 600_000_000L;
-    private static final int RIPPLE_SEGMENTS = 32;
+    private static final long RIPPLE_LIFETIME_NANOS = 780_000_000L;
+    private static final int RIPPLE_SEGMENTS = 40;
     private static final int PUDDLE_SEGMENTS = 40;
-    private static final int MAX_RIPPLES_PER_PUDDLE = 2;
+    private static final int MAX_RIPPLES_PER_PUDDLE = 3;
     private static final double MAX_RENDER_DISTANCE = 16.0;
 
     private static final Random RANDOM = new Random();
@@ -157,7 +157,7 @@ public final class PuddleRenderer {
 
                 candidates.add(new Puddle(
                         surface,
-                        0.34f + RANDOM.nextFloat() * 0.24f,
+                        0.42f + RANDOM.nextFloat() * 0.26f,
                         now
                 ));
             }
@@ -251,11 +251,11 @@ public final class PuddleRenderer {
 
         // Three overlapping radial shells create a soft water body instead of a square tile.
         drawPuddleDisc(consumer, matrix, puddle, 1.00f,
-                red * 0.92f, green * 0.98f, blue, 0.135f * distanceAlpha, 0.003f * distanceAlpha);
+                red * 0.92f, green * 0.98f, blue, 0.17f * distanceAlpha, 0.006f * distanceAlpha);
         drawPuddleDisc(consumer, matrix, puddle, 0.72f,
-                red * 1.03f, green * 1.02f, blue * 1.02f, 0.095f * distanceAlpha, 0.009f * distanceAlpha);
+                red * 1.03f, green * 1.02f, blue * 1.02f, 0.125f * distanceAlpha, 0.014f * distanceAlpha);
         drawPuddleDisc(consumer, matrix, puddle, 0.43f,
-                0.78f, 0.88f, 0.97f, 0.062f * distanceAlpha, 0.006f * distanceAlpha);
+                0.78f, 0.88f, 0.97f, 0.085f * distanceAlpha, 0.010f * distanceAlpha);
 
         // A thin, skewed reflection gives each puddle a visible glancing highlight.
         float angle = puddle.rotation + 0.42f;
@@ -266,13 +266,13 @@ public final class PuddleRenderer {
         float nx = (float) -Math.sin(angle) * halfWidth;
         float nz = (float) Math.cos(angle) * halfWidth;
         vertex(consumer, matrix, -dx + nx, 0.0025f, -dz + nz,
-                0.92f, 0.97f, 1.0f, 0.004f * distanceAlpha);
+                0.92f, 0.97f, 1.0f, 0.012f * distanceAlpha);
         vertex(consumer, matrix, dx + nx, 0.0025f, dz + nz,
-                0.96f, 0.99f, 1.0f, 0.042f * distanceAlpha);
+                0.96f, 0.99f, 1.0f, 0.085f * distanceAlpha);
         vertex(consumer, matrix, dx - nx, 0.0025f, dz - nz,
-                0.96f, 0.99f, 1.0f, 0.042f * distanceAlpha);
+                0.96f, 0.99f, 1.0f, 0.085f * distanceAlpha);
         vertex(consumer, matrix, -dx - nx, 0.0025f, -dz - nz,
-                0.92f, 0.97f, 1.0f, 0.004f * distanceAlpha);
+                0.92f, 0.97f, 1.0f, 0.012f * distanceAlpha);
     }
 
     private static void drawPuddleDisc(
@@ -335,7 +335,7 @@ public final class PuddleRenderer {
 
             float radius = 0.025f + progress * puddle.radius * 0.72f;
             float thickness = 0.008f + (1.0f - progress) * 0.008f;
-            float alpha = (1.0f - progress) * 0.28f * distanceAlpha;
+            float alpha = (1.0f - progress) * 0.36f * distanceAlpha;
 
             if (alpha <= 0.001f) {
                 continue;
@@ -448,7 +448,7 @@ public final class PuddleRenderer {
         }
 
         private static long randomRippleDelay() {
-            return (long) ((420.0 + RANDOM.nextDouble() * 680.0) * 1_000_000.0);
+            return (long) ((360.0 + RANDOM.nextDouble() * 540.0) * 1_000_000.0);
         }
     }
 }

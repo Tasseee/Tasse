@@ -25,10 +25,10 @@ public final class GroundMist {
     private static final double REBUILD_DISTANCE_SQUARED = 25.0;
 
     private static final LayerStyle[] STYLES = {
-            new LayerStyle(0.55, 0.052f, 0.018, 0.021, 0.2, 0.97f),
-            new LayerStyle(0.82, 0.070f, 0.025, -0.016, 1.7, 0.99f),
-            new LayerStyle(1.12, 0.088f, -0.019, 0.029, 3.1, 1.00f),
-            new LayerStyle(1.43, 0.105f, 0.032, 0.012, 4.6, 0.96f)
+            new LayerStyle(0.55, 0.068f, 0.018, 0.021, 0.2, 0.97f),
+            new LayerStyle(0.82, 0.086f, 0.025, -0.016, 1.7, 0.99f),
+            new LayerStyle(1.12, 0.105f, -0.019, 0.029, 3.1, 1.00f),
+            new LayerStyle(1.43, 0.122f, 0.032, 0.012, 4.6, 0.96f)
     };
 
     private static final List<LayerMesh> MESHES = new ArrayList<>(LAYER_COUNT);
@@ -67,7 +67,7 @@ public final class GroundMist {
         }
 
         float night = getNightFactor(world);
-        float nightVisibility = 0.025f + 0.975f * night;
+        float nightVisibility = 0.12f + 0.88f * night;
         float intensity = ShrinkConfig.mistIntensity;
 
         // RenderLayers.debugQuads() is the untextured quad layer, rather than
@@ -76,7 +76,7 @@ public final class GroundMist {
 
         for (LayerMesh mesh : MESHES) {
             LayerStyle style = mesh.style;
-            float layerAlpha = Math.min(0.15f,
+            float layerAlpha = Math.min(0.18f,
                     style.baseAlpha * nightVisibility * intensity);
 
             double driftX = Math.sin(seconds * style.speedX + style.phase) * 1.9;

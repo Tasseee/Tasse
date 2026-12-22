@@ -24,13 +24,13 @@ public final class ShrinkConfig {
     public static boolean groundMistEnabled = true;
     public static boolean hideWingsInFirstPerson = true;
 
-    public static float puddleIntensity = 0.85f;
-    public static float killIntensity = 1.0f;
-    public static float wingScale = 1.0f;
-    public static float starDensity = 1.0f;
-    public static float starIntensity = 1.0f;
-    public static float starSize = 1.0f;
-    public static float mistIntensity = 1.0f;
+    public static float puddleIntensity = 1.05f;
+    public static float killIntensity = 1.12f;
+    public static float wingScale = 1.16f;
+    public static float starDensity = 1.30f;
+    public static float starIntensity = 1.25f;
+    public static float starSize = 1.25f;
+    public static float mistIntensity = 1.15f;
     public static float mistRange = 1.0f;
 
     private ShrinkConfig() {
@@ -55,14 +55,14 @@ public final class ShrinkConfig {
             groundMistEnabled = getBoolean(properties, "groundMistEnabled", true);
             hideWingsInFirstPerson = getBoolean(properties, "hideWingsInFirstPerson", true);
 
-            puddleIntensity = getFloat(properties, "puddleIntensity", 0.85f, 0.2f, 1.4f);
-            killIntensity = getFloat(properties, "killIntensity", 1.0f, 0.35f, 1.5f);
-            wingScale = getFloat(properties, "wingScale", 1.0f, 0.55f, 1.5f);
-            starDensity = getFloat(properties, "starDensity", 1.0f, 0.2f, 1.0f);
-            starIntensity = getFloat(properties, "starIntensity", 1.0f, 0.25f, 1.5f);
-            starSize = getFloat(properties, "starSize", 1.0f, 0.5f, 1.5f);
-            mistIntensity = getFloat(properties, "mistIntensity", 1.0f, 0.25f, 1.5f);
-            mistRange = getFloat(properties, "mistRange", 1.0f, 0.65f, 1.35f);
+            puddleIntensity = getFloat(properties, "puddleIntensity", 1.05f, 0.2f, 1.6f);
+            killIntensity = getFloat(properties, "killIntensity", 1.12f, 0.35f, 1.7f);
+            wingScale = getFloat(properties, "wingScale", 1.16f, 0.55f, 1.8f);
+            starDensity = getFloat(properties, "starDensity", 1.30f, 0.2f, 1.6f);
+            starIntensity = getFloat(properties, "starIntensity", 1.25f, 0.25f, 1.8f);
+            starSize = getFloat(properties, "starSize", 1.25f, 0.5f, 1.8f);
+            mistIntensity = getFloat(properties, "mistIntensity", 1.15f, 0.25f, 1.8f);
+            mistRange = getFloat(properties, "mistRange", 1.0f, 0.65f, 1.5f);
         } catch (IOException exception) {
             System.err.println("[Shrink] Could not load client config: " + exception.getMessage());
         }
@@ -78,13 +78,13 @@ public final class ShrinkConfig {
         groundMistEnabled = true;
         hideWingsInFirstPerson = true;
 
-        puddleIntensity = 0.85f;
-        killIntensity = 1.0f;
-        wingScale = 1.0f;
-        starDensity = 1.0f;
-        starIntensity = 1.0f;
-        starSize = 1.0f;
-        mistIntensity = 1.0f;
+        puddleIntensity = 1.05f;
+        killIntensity = 1.12f;
+        wingScale = 1.16f;
+        starDensity = 1.30f;
+        starIntensity = 1.25f;
+        starSize = 1.25f;
+        mistIntensity = 1.15f;
         mistRange = 1.0f;
         save();
     }

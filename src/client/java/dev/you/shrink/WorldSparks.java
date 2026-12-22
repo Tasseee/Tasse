@@ -22,11 +22,11 @@ import java.util.Random;
  * layered glow plus a 13-part fading tail.
  */
 public final class WorldSparks {
-    private static final int MAX_STARS = 35;
-    private static final int TRAIL_SEGMENTS = 13;
-    private static final double TRAIL_SECONDS = 1.05;
-    private static final double MAX_RADIUS = 32.0;
-    private static final double TOP_OFFSET = 16.0;
+    private static final int MAX_STARS = 60;
+    private static final int TRAIL_SEGMENTS = 16;
+    private static final double TRAIL_SECONDS = 1.25;
+    private static final double MAX_RADIUS = 36.0;
+    private static final double TOP_OFFSET = 18.0;
     private static final double BOTTOM_OFFSET = 10.0;
     private static final long MAX_LIFETIME_NANOS = 82_000_000_000L;
 
@@ -116,8 +116,8 @@ public final class WorldSparks {
             float size = star.size * sizePulse * ShrinkConfig.starSize;
 
             // Still legible in daylight, but distinctly brighter after sunset.
-            float alpha = (0.105f + 0.34f * night) * twinkle * ShrinkConfig.starIntensity;
-            alpha = Math.min(0.49f, alpha);
+            float alpha = (0.19f + 0.47f * night) * twinkle * ShrinkConfig.starIntensity;
+            alpha = Math.min(0.78f, alpha);
 
             Vec3d relative = position.subtract(cameraPos);
 
@@ -125,27 +125,27 @@ public final class WorldSparks {
 
             // Four concentric, eight-point silhouettes give a readable core and a soft aura.
             drawStar(consumer, relative, cameraRight, cameraUp,
-                    size * 3.25f, star, alpha * 0.045f, 1.0f, 0.54f, 0.13f);
+                    size * 3.8f, star, alpha * 0.045f, 1.0f, 0.54f, 0.13f);
             drawStar(consumer, relative, cameraRight, cameraUp,
-                    size * 2.35f, star, alpha * 0.13f, 1.0f, 0.70f, 0.24f);
+                    size * 2.7f, star, alpha * 0.13f, 1.0f, 0.70f, 0.24f);
             drawStar(consumer, relative, cameraRight, cameraUp,
-                    size * 1.40f, star, alpha * 0.38f, 1.0f, 0.84f, 0.48f);
+                    size * 1.55f, star, alpha * 0.38f, 1.0f, 0.84f, 0.48f);
             drawStar(consumer, relative, cameraRight, cameraUp,
-                    size * 0.56f, star, alpha * 0.94f, 1.0f, 0.99f, 0.90f);
+                    size * 0.66f, star, alpha * 0.94f, 1.0f, 0.99f, 0.90f);
 
             // A slim white vertical glint creates the characteristic star sparkle.
             drawRibbon(
                     consumer,
-                    relative.add(cameraUp.multiply(-size * 1.85)),
-                    relative.add(cameraUp.multiply(size * 1.85)),
-                    cameraRight.multiply(size * 0.045),
+                    relative.add(cameraUp.multiply(-size * 2.1)),
+                    relative.add(cameraUp.multiply(size * 2.1)),
+                    cameraRight.multiply(size * 0.060),
                     1.0f, 0.98f, 0.86f, alpha * 0.38f
             );
             drawRibbon(
                     consumer,
-                    relative.add(cameraRight.multiply(-size * 1.25)),
-                    relative.add(cameraRight.multiply(size * 1.25)),
-                    cameraUp.multiply(size * 0.045),
+                    relative.add(cameraRight.multiply(-size * 1.55)),
+                    relative.add(cameraRight.multiply(size * 1.55)),
+                    cameraUp.multiply(size * 0.060),
                     1.0f, 0.98f, 0.86f, alpha * 0.26f
             );
         }
@@ -184,7 +184,7 @@ public final class WorldSparks {
             double riseSpeed = 0.026 + RANDOM.nextDouble() * 0.034;
 
             // Larger than the previous 0.03–0.08 block motes so they survive normal view distance.
-            float size = 0.085f + RANDOM.nextFloat() * 0.065f;
+            float size = 0.12f + RANDOM.nextFloat() * 0.075f;
 
             return new Star(
                     origin,
@@ -243,18 +243,18 @@ public final class WorldSparks {
 
             float progress = 1.0f - i / (float) TRAIL_SEGMENTS;
             float envelope = progress * progress;
-            float width = 0.008f + progress * 0.010f;
+            float width = 0.010f + progress * 0.013f;
 
             if (envelope <= 0.001f || from.distanceTo(to) < 0.0001) {
                 continue;
             }
 
             drawRibbon(consumer, from, to, cameraRight.multiply(width * 3.0f),
-                    1.0f, 0.54f, 0.12f, baseAlpha * envelope * 0.10f);
+                    1.0f, 0.54f, 0.12f, baseAlpha * envelope * 0.18f);
             drawRibbon(consumer, from, to, cameraRight.multiply(width * 1.65f),
-                    1.0f, 0.76f, 0.30f, baseAlpha * envelope * 0.22f);
+                    1.0f, 0.76f, 0.30f, baseAlpha * envelope * 0.34f);
             drawRibbon(consumer, from, to, cameraRight.multiply(width * 0.48f),
-                    1.0f, 0.96f, 0.78f, baseAlpha * envelope * 0.55f);
+                    1.0f, 0.96f, 0.78f, baseAlpha * envelope * 0.68f);
         }
     }
 

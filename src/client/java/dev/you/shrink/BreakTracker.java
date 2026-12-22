@@ -15,7 +15,7 @@ import java.util.Map;
  * original baked model and atlas texture after the world block is gone.
  */
 public final class BreakTracker {
-    public static final long ANIMATION_DURATION_NANOS = 720_000_000L;
+    public static final long ANIMATION_DURATION_NANOS = 840_000_000L;
 
     private final Map<BlockPos, BreakAnimation> animations = new HashMap<>();
 

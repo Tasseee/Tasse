@@ -53,22 +53,22 @@ public final class ShrinkSettingsScreen extends Screen {
         int sliderY = top + 196;
         int sliderGap = 27;
         addSlider(xLeft, sliderY, columnWidth, "Pfützenintensität",
-                0.2f, 1.4f, ShrinkConfig.puddleIntensity, value -> ShrinkConfig.puddleIntensity = value);
+                0.2f, 1.6f, ShrinkConfig.puddleIntensity, value -> ShrinkConfig.puddleIntensity = value);
         addSlider(xLeft, sliderY + sliderGap, columnWidth, "Sternmenge",
-                0.2f, 1.0f, ShrinkConfig.starDensity, value -> ShrinkConfig.starDensity = value);
+                0.2f, 1.6f, ShrinkConfig.starDensity, value -> ShrinkConfig.starDensity = value);
         addSlider(xLeft, sliderY + sliderGap * 2, columnWidth, "Sternhelligkeit",
-                0.25f, 1.5f, ShrinkConfig.starIntensity, value -> ShrinkConfig.starIntensity = value);
+                0.25f, 1.8f, ShrinkConfig.starIntensity, value -> ShrinkConfig.starIntensity = value);
         addSlider(xLeft, sliderY + sliderGap * 3, columnWidth, "Nebelstärke",
-                0.25f, 1.5f, ShrinkConfig.mistIntensity, value -> ShrinkConfig.mistIntensity = value);
+                0.25f, 1.8f, ShrinkConfig.mistIntensity, value -> ShrinkConfig.mistIntensity = value);
 
         addSlider(xRight, sliderY, columnWidth, "Flügelgröße",
-                0.55f, 1.5f, ShrinkConfig.wingScale, value -> ShrinkConfig.wingScale = value);
+                0.55f, 1.8f, ShrinkConfig.wingScale, value -> ShrinkConfig.wingScale = value);
         addSlider(xRight, sliderY + sliderGap * 2, columnWidth, "Kill-Effekt",
-                0.35f, 1.5f, ShrinkConfig.killIntensity, value -> ShrinkConfig.killIntensity = value);
+                0.35f, 1.7f, ShrinkConfig.killIntensity, value -> ShrinkConfig.killIntensity = value);
         addSlider(xRight, sliderY + sliderGap * 3, columnWidth, "Sternengröße",
-                0.5f, 1.5f, ShrinkConfig.starSize, value -> ShrinkConfig.starSize = value);
+                0.5f, 1.8f, ShrinkConfig.starSize, value -> ShrinkConfig.starSize = value);
         addSlider(xRight, sliderY + sliderGap * 4, columnWidth, "Nebelradius",
-                0.65f, 1.35f, ShrinkConfig.mistRange, value -> ShrinkConfig.mistRange = value);
+                0.65f, 1.5f, ShrinkConfig.mistRange, value -> ShrinkConfig.mistRange = value);
 
         int bottomY = top + PANEL_HEIGHT - 34;
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Standardwerte"), button -> {
@@ -129,22 +129,25 @@ public final class ShrinkSettingsScreen extends Screen {
 
         // Dark translucent panel with a restrained warm accent line.
         context.fill(left, top, right, bottom, 0xE8101722);
-        context.fill(left, top, right, top + 3, 0xFFE0B45C);
+        context.fill(left, top, right, top + 3, 0xFFFFD16A);
+        context.fill(left, top + 3, left + 2, bottom, 0xFF66C7E8);
+        context.fill(right - 2, top + 3, right, bottom, 0xFF66C7E8);
+        context.fill(left + 16, top + 178, right - 16, top + 179, 0x5577C7E8);
         context.fill(left + 1, top + 1, right - 1, bottom - 1, 0x601C2A3A);
 
         context.drawCenteredTextWithShadow(
                 this.textRenderer,
-                Text.literal("SHRINK  •  CLIENT COSMETICS"),
+                Text.literal("SHRINK  ✦  CELESTIAL COSMETICS"),
                 this.width / 2,
                 top + 14,
-                0xFFFFE7B4
+                0xFFFFE2A3
         );
         context.drawText(
                 this.textRenderer,
                 Text.literal("EFFEKTE  ·  AN / AUS"),
                 left + 16,
                 top + 43,
-                0xFFBFD0E2,
+                0xFFB7D9E8,
                 false
         );
         context.drawText(
@@ -152,7 +155,7 @@ public final class ShrinkSettingsScreen extends Screen {
                 Text.literal("FEINABSTIMMUNG"),
                 left + 16,
                 top + 181,
-                0xFFBFD0E2,
+                0xFFB7D9E8,
                 false
         );
         context.drawCenteredTextWithShadow(

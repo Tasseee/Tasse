@@ -105,7 +105,9 @@ public final class ShrinkClient implements ClientModInitializer {
             // Smooth cubic ease: scale remains centered and collapses to zero.
             float remaining = 1.0f - progress;
             float eased = remaining * remaining * (3.0f - 2.0f * remaining);
-            float scale = 0.015f + 0.985f * eased;
+            float wobble = 1.0f + 0.075f * (float) Math.sin(progress * Math.PI * 4.0f)
+                    * (1.0f - progress);
+            float scale = 0.012f + 0.988f * eased * wobble;
 
             BlockPos pos = animation.pos();
             matrices.push();
@@ -117,7 +119,8 @@ public final class ShrinkClient implements ClientModInitializer {
                     pos.getZ() - cameraPos.z
             );
             matrices.translate(0.5, 0.5, 0.5);
-            matrices.scale(scale, scale, scale);
+            matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(progress * 82.0f));
+            matrices.scale(scale, scale * (1.0f - progress * 0.08f), scale);
             matrices.translate(-0.5, -0.5, -0.5);
 
             int light = WorldRenderer.getLightmapCoordinates(client.world, pos);
