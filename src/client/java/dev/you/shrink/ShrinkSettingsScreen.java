@@ -8,8 +8,6 @@ import net.minecraft.text.Text;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import java.util.function.DoubleConsumer;
-import java.util.function.Supplier;
 
 /** In-game control panel for every Shrink client-side visual effect. */
 public final class ShrinkSettingsScreen extends Screen {
@@ -46,8 +44,6 @@ public final class ShrinkSettingsScreen extends Screen {
                 value -> ShrinkConfig.haloEnabled = value);
         addToggle(xRight, toggleY + rowGap, columnWidth, "Goldene Lichtsterne", () -> ShrinkConfig.worldSparksEnabled,
                 value -> ShrinkConfig.worldSparksEnabled = value);
-        addToggle(xRight, toggleY + rowGap * 2, columnWidth, "Goldener Swing-Schweif", () -> ShrinkConfig.swingTrailEnabled,
-                value -> ShrinkConfig.swingTrailEnabled = value);
         addToggle(xRight, toggleY + rowGap * 3, columnWidth, "Bodennebel", () -> ShrinkConfig.groundMistEnabled,
                 value -> ShrinkConfig.groundMistEnabled = value);
 
@@ -64,8 +60,6 @@ public final class ShrinkSettingsScreen extends Screen {
 
         addSlider(xRight, sliderY, columnWidth, "Flügelgröße",
                 0.55f, 1.5f, ShrinkConfig.wingScale, value -> ShrinkConfig.wingScale = value);
-        addSlider(xRight, sliderY + sliderGap, columnWidth, "Schweifbreite",
-                0.45f, 1.6f, ShrinkConfig.swingTrailScale, value -> ShrinkConfig.swingTrailScale = value);
         addSlider(xRight, sliderY + sliderGap * 2, columnWidth, "Kill-Effekt",
                 0.35f, 1.5f, ShrinkConfig.killIntensity, value -> ShrinkConfig.killIntensity = value);
         addSlider(xRight, sliderY + sliderGap * 3, columnWidth, "Nebelradius",
