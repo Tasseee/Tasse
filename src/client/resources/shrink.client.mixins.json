@@ -6,7 +6,8 @@
     "ClientPlayerInteractionManagerMixin",
     "RenderLayersAccessor",
     "ClientPlayNetworkHandlerMixin",
-    "PlayerEntityRendererMixin"
+    "PlayerEntityRendererMixin",
+    "LivingEntityRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
