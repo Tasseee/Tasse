@@ -76,13 +76,13 @@ public final class ShrinkClient implements ClientModInitializer {
         WorldRenderEvents.END_MAIN.register(context -> {
             if (ShrinkConfig.shrinkEnabled) {
                 renderBrokenBlocks(context);
+            } else {
+                BREAK_TRACKER.clear();
             }
             if (ShrinkConfig.puddlesEnabled) {
                 PuddleRenderer.render(context);
             }
-            if (ShrinkConfig.killAnimationEnabled) {
-                KillAnimation.render(context);
-            }
+            KillAnimation.render(context);
             if (ShrinkConfig.wingsEnabled || ShrinkConfig.haloEnabled) {
                 WingRenderer.render(context);
             }
