@@ -16,7 +16,6 @@ import net.minecraft.util.AssetInfo.SkinAssetInfo;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 
 import java.io.InputStream;
@@ -697,24 +696,24 @@ public final class KillAnimation {
             velocityX *= airDrag;
             velocityZ *= airDrag;
 
-            int blockX = (int) Math.floor(x);
-            int blockZ = (int) Math.floor(z);
-            int floorY = world.getTopPosition(
-                    Heightmap.Type.MOTION_BLOCKING,
-                    new BlockPos(blockX, 0, blockZ)
-            ).getY();
-
             float shardBottom = 0.025f;
-            if (y - shardBottom <= floorY && velocityY < 0.0) {
-                y = floorY + shardBottom;
-                velocityY = -velocityY * BOUNCE_DAMPING;
-                velocityX *= 0.70;
-                velocityZ *= 0.70;
+            BlockPos below = BlockPos.ofFloored(x, y - shardBottom, z);
 
-                if (Math.abs(velocityY) < 0.22) {
-                    velocityY = 0.0;
-                    velocityX *= 0.92;
-                    velocityZ *= 0.92;
+            // Test the actual block underneath the fragment, not the column's
+            // highest heightmap point. This also behaves correctly in caves.
+            if (velocityY < 0.0 && !world.getBlockState(below).isAir()) {
+                double floorY = below.getY() + 1.0;
+                if (y - shardBottom <= floorY) {
+                    y = floorY + shardBottom;
+                    velocityY = -velocityY * BOUNCE_DAMPING;
+                    velocityX *= 0.70;
+                    velocityZ *= 0.70;
+
+                    if (Math.abs(velocityY) < 0.22) {
+                        velocityY = 0.0;
+                        velocityX *= 0.92;
+                        velocityZ *= 0.92;
+                    }
                 }
             }
 
