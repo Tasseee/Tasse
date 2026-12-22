@@ -2,17 +2,24 @@ package dev.you.shrink;
 
 import dev.you.shrink.mixin.RenderLayersAccessor;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
 public final class ShrinkClient implements ClientModInitializer {
     public static final BreakTracker BREAK_TRACKER = new BreakTracker();
+    private static KeyBinding menuKey;
 
     /*
      * Six faces, four vertices per face. The cube is centered at the origin;
@@ -46,14 +53,42 @@ public final class ShrinkClient implements ClientModInitializer {
          * END_MAIN runs after translucent terrain and before particles, which
          * is the closest supported drawing point for this effect.
          */
+        ShrinkConfig.load();
+
+        menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.shrink.open_menu",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_RIGHT_SHIFT,
+                KeyBinding.Category.create(Identifier.of("shrink", "general"))
+        ));
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (menuKey.wasPressed()) {
+                if (client.currentScreen instanceof ShrinkSettingsScreen) {
+                    client.setScreen(null);
+                } else if (client.currentScreen == null) {
+                    client.setScreen(new ShrinkSettingsScreen());
+                }
+            }
+        });
+
         KillAnimation.initializeHud();
         WorldRenderEvents.END_MAIN.register(context -> {
-            renderBrokenBlocks(context);
-            PuddleRenderer.render(context);
-            KillAnimation.render(context);
-            WingRenderer.render(context);
+            if (ShrinkConfig.shrinkEnabled) {
+                renderBrokenBlocks(context);
+            }
+            if (ShrinkConfig.puddlesEnabled) {
+                PuddleRenderer.render(context);
+            }
+            if (ShrinkConfig.killAnimationEnabled) {
+                KillAnimation.render(context);
+            }
+            if (ShrinkConfig.wingsEnabled || ShrinkConfig.haloEnabled) {
+                WingRenderer.render(context);
+            }
             WorldSparks.render(context);
             SwingTrail.render(context);
+            GroundMist.render(context);
         });
     }
 
