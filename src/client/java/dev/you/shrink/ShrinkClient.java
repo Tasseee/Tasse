@@ -46,7 +46,10 @@ public final class ShrinkClient implements ClientModInitializer {
          * END_MAIN runs after translucent terrain and before particles, which
          * is the closest supported drawing point for this effect.
          */
-        WorldRenderEvents.END_MAIN.register(ShrinkClient::renderBrokenBlocks);
+        WorldRenderEvents.END_MAIN.register(context -> {
+            renderBrokenBlocks(context);
+            PuddleRenderer.render(context);
+        });
     }
 
     private static void renderBrokenBlocks(WorldRenderContext context) {
