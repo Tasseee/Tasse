@@ -28,6 +28,7 @@ public final class ShrinkClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ShrinkConfig.load();
+        MilkyGlassSkin.initialize(MinecraftClient.getInstance());
 
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.shrink.open_menu",
