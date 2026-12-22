@@ -45,7 +45,7 @@ public final class WingRenderer {
 
         MatrixStack matrices = context.matrices();
         VertexConsumer consumer = context.consumers().getBuffer(
-                RenderLayersAccessor.shrink$getDebugFilledBox()
+                RenderLayers.debugQuads()
         );
 
         matrices.push();
