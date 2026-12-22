@@ -59,7 +59,6 @@ public final class ShrinkClient implements ClientModInitializer {
             }
 
             KillAnimation.render(context);
-            SwingTrail.render(context);
 
             if (ShrinkConfig.wingsEnabled || ShrinkConfig.haloEnabled) {
                 WingRenderer.render(context);
