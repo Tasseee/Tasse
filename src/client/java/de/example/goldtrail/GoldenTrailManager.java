@@ -19,7 +19,7 @@ public final class GoldenTrailManager {
 
     private GoldenTrailManager() {}
 
-    public static void spawn(MinecraftClient client) {
+    public static void spawn(MinecraftClient client, float tickProgress) {
 
         PlayerEntity player = client.player;
 
@@ -29,7 +29,8 @@ public final class GoldenTrailManager {
 
         ItemStack held = player.getMainHandStack();
 
-        Vec3d forward = player.getRotationVec(1.0F).normalize();
+        // Use the same between-tick position and rotation as the world renderer.
+        Vec3d forward = player.getRotationVec(tickProgress).normalize();
 
         Vec3d worldUp = new Vec3d(0, 1, 0);
         Vec3d right = forward.crossProduct(worldUp);
@@ -42,7 +43,10 @@ public final class GoldenTrailManager {
 
         Vec3d up = right.crossProduct(forward).normalize();
 
+        Vec3d interpolatedOffset = player.getLerpedPos(tickProgress)
+                .subtract(player.getPos());
         Vec3d origin = player.getEyePos()
+                .add(interpolatedOffset)
                 .add(forward.multiply(0.78))
                 .add(up.multiply(-0.12));
 
