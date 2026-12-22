@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "shrink",
+  "version": "${version}",
+  "name": "Shrink",
+  "description": "Client-side block break animation: blocks shrink into their center and fade out.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.you.shrink.ShrinkClient"
+    ]
+  },
+  "mixins": [
+    "shrink.client.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "0.141.1+1.21.11"
+  }
+}
