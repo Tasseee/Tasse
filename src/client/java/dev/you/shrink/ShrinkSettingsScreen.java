@@ -49,6 +49,9 @@ public final class ShrinkSettingsScreen extends Screen {
         addToggle(xRight, toggleY + rowGap * 3, columnWidth, "Flügel in First Person aus",
                 () -> ShrinkConfig.hideWingsInFirstPerson,
                 value -> ShrinkConfig.hideWingsInFirstPerson = value);
+        addToggle(xRight, toggleY + rowGap * 4, columnWidth, "Schwung-Trail",
+                () -> ShrinkConfig.swingTrailEnabled,
+                value -> ShrinkConfig.swingTrailEnabled = value);
 
         int sliderY = top + 196;
         int sliderGap = 27;

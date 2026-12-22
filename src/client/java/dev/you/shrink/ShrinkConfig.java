@@ -22,6 +22,7 @@ public final class ShrinkConfig {
     public static boolean haloEnabled = true;
     public static boolean worldSparksEnabled = true;
     public static boolean groundMistEnabled = true;
+    public static boolean swingTrailEnabled = true;
     public static boolean hideWingsInFirstPerson = true;
 
     public static float puddleIntensity = 1.05f;
@@ -53,6 +54,7 @@ public final class ShrinkConfig {
             haloEnabled = getBoolean(properties, "haloEnabled", true);
             worldSparksEnabled = getBoolean(properties, "worldSparksEnabled", true);
             groundMistEnabled = getBoolean(properties, "groundMistEnabled", true);
+            swingTrailEnabled = getBoolean(properties, "swingTrailEnabled", true);
             hideWingsInFirstPerson = getBoolean(properties, "hideWingsInFirstPerson", true);
 
             puddleIntensity = getFloat(properties, "puddleIntensity", 1.05f, 0.2f, 1.6f);
@@ -76,6 +78,7 @@ public final class ShrinkConfig {
         haloEnabled = true;
         worldSparksEnabled = true;
         groundMistEnabled = true;
+        swingTrailEnabled = true;
         hideWingsInFirstPerson = true;
 
         puddleIntensity = 1.05f;
@@ -99,6 +102,7 @@ public final class ShrinkConfig {
         properties.setProperty("haloEnabled", Boolean.toString(haloEnabled));
         properties.setProperty("worldSparksEnabled", Boolean.toString(worldSparksEnabled));
         properties.setProperty("groundMistEnabled", Boolean.toString(groundMistEnabled));
+        properties.setProperty("swingTrailEnabled", Boolean.toString(swingTrailEnabled));
         properties.setProperty("hideWingsInFirstPerson", Boolean.toString(hideWingsInFirstPerson));
 
         properties.setProperty("puddleIntensity", Float.toString(puddleIntensity));

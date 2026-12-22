@@ -1,8 +1,11 @@
 package dev.you.shrink.mixin;
 
 import dev.you.shrink.ShrinkClient;
+import dev.you.shrink.SwingTrail;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import org.spongepowered.asm.mixin.Final;
@@ -67,4 +70,14 @@ public abstract class ClientPlayerInteractionManagerMixin {
     }
 
 
+    @Inject(method = "attackEntity", at = @At("HEAD"))
+    private void shrink$startSwingTrail(
+            PlayerEntity player,
+            Entity target,
+            CallbackInfo ci
+    ) {
+        if (client.player == player) {
+            SwingTrail.trigger(player);
+        }
+    }
 }
