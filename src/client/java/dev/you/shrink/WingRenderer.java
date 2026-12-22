@@ -25,7 +25,8 @@ public final class WingRenderer {
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = client.player;
 
-        if (client.world == null || player == null || player.isInvisible()) {
+        if (client.world == null || player == null || player.isInvisible()
+                || (!ShrinkConfig.wingsEnabled && !ShrinkConfig.haloEnabled)) {
             return;
         }
 
@@ -62,8 +63,16 @@ public final class WingRenderer {
         }
 
         float flap = (float) Math.sin(seconds * Math.PI * 2.0 * 1.5);
-        drawWingPair(consumer, matrices.peek(), yaw, flap);
-        drawHalo(consumer, matrices.peek(), yaw, pulse, haloBob);
+        if (ShrinkConfig.wingsEnabled) {
+            matrices.push();
+            float wingScale = ShrinkConfig.wingScale;
+            matrices.scale(wingScale, wingScale, wingScale);
+            drawWingPair(consumer, matrices.peek(), yaw, flap);
+            matrices.pop();
+        }
+        if (ShrinkConfig.haloEnabled) {
+            drawHalo(consumer, matrices.peek(), yaw, pulse, haloBob);
+        }
 
         matrices.pop();
     }
