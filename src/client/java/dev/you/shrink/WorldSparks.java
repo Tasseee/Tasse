@@ -285,10 +285,11 @@ public final class WorldSparks {
             Vec3d b = perimeter[(i + 1) % points];
 
             // A triangle encoded as a quad for the untextured filled-color layer.
+            float edgeAlpha = alpha * 0.24f;
             vertex(consumer, center, red, green, blue, alpha);
-            vertex(consumer, a, red, green, blue, alpha);
-            vertex(consumer, b, red, green, blue, alpha);
-            vertex(consumer, b, red, green, blue, alpha);
+            vertex(consumer, a, red, green, blue, edgeAlpha);
+            vertex(consumer, b, red, green, blue, edgeAlpha);
+            vertex(consumer, b, red, green, blue, edgeAlpha);
         }
     }
 
