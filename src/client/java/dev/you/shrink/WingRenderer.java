@@ -39,9 +39,11 @@ public final class WingRenderer {
         float haloPulse = 0.93f + 0.07f * (float) Math.sin(seconds * Math.PI * 2.0 * 0.42);
         float haloBob = (float) Math.sin(seconds * Math.PI * 2.0 * 0.31) * 0.018f;
 
+        // Render interpolation is sampled every frame, not locked to the last tick.
+        float tickProgress = client.getRenderTickCounter().getTickProgress(false);
         Vec3d cameraPos = context.gameRenderer().getCamera().getCameraPos();
-        Vec3d playerPos = player.getLerpedPos(1.0f);
-        double yaw = Math.toRadians(player.getYaw());
+        Vec3d playerPos = player.getLerpedPos(tickProgress);
+        double yaw = Math.toRadians(player.getLerpedYaw(tickProgress));
 
         MatrixStack matrices = context.matrices();
         VertexConsumer consumer = context.consumers().getBuffer(RenderLayers.debugQuads());
