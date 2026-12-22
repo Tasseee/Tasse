@@ -77,70 +77,124 @@ public final class WingRenderer {
             double seconds
     ) {
         for (int side : new int[]{-1, 1}) {
-            float lift = flap * 0.075f;
-            float pulse = 0.92f + 0.08f * (float) Math.sin(seconds * 1.6 + side);
+            float lift = flap * 0.055f;
+            float pulse = 0.94f + 0.06f * (float) Math.sin(seconds * 1.45 + side);
+            float shoulder = 1.34f + breathing * 0.012f;
 
-            // Upper crown: broad, swept crystal petal.
-            drawCrystalPetal(consumer, matrix, yaw, side,
-                    0.13f, 1.34f,
-                    0.54f, 2.22f + lift,
-                    1.16f, 2.02f + lift,
-                    0.305f, -0.245f,
-                    0.32f, 0.78f, 1.0f, 0.52f * pulse,
-                    breathing, seconds, 0.2);
+            // Long flight feathers form the unmistakable swept angel-wing outline.
+            // Draw the farthest feathers first so the shorter coverts overlap their roots.
+            drawAngelFeather(consumer, matrix, yaw, side,
+                    0.22f, shoulder, 0.30f, 1.98f + lift, 0.43f, 2.48f + lift,
+                    0.145f, -0.205f, 0.82f, 0.88f, 0.96f, 0.78f * pulse, seconds, 0.2);
+            drawAngelFeather(consumer, matrix, yaw, side,
+                    0.23f, shoulder, 0.55f, 2.00f + lift, 0.82f, 2.43f + lift,
+                    0.155f, -0.210f, 0.91f, 0.94f, 1.0f, 0.80f * pulse, seconds, 0.8);
+            drawAngelFeather(consumer, matrix, yaw, side,
+                    0.25f, shoulder, 0.83f, 1.91f + lift, 1.20f, 2.23f + lift,
+                    0.165f, -0.215f, 0.96f, 0.97f, 1.0f, 0.82f * pulse, seconds, 1.4);
+            drawAngelFeather(consumer, matrix, yaw, side,
+                    0.28f, shoulder - 0.015f, 1.08f, 1.76f + lift * 0.8f, 1.54f, 1.94f + lift,
+                    0.170f, -0.220f, 0.92f, 0.95f, 1.0f, 0.82f * pulse, seconds, 2.0);
+            drawAngelFeather(consumer, matrix, yaw, side,
+                    0.30f, shoulder - 0.025f, 1.22f, 1.52f + lift * 0.6f, 1.70f, 1.62f + lift,
+                    0.175f, -0.225f, 0.88f, 0.92f, 0.99f, 0.80f * pulse, seconds, 2.6);
+            drawAngelFeather(consumer, matrix, yaw, side,
+                    0.30f, shoulder - 0.04f, 1.20f, 1.25f + lift * 0.4f, 1.66f, 1.28f + lift,
+                    0.168f, -0.230f, 0.84f, 0.89f, 0.97f, 0.77f * pulse, seconds, 3.2);
+            drawAngelFeather(consumer, matrix, yaw, side,
+                    0.28f, shoulder - 0.07f, 1.04f, 0.99f, 1.48f, 0.98f - lift * 0.4f,
+                    0.150f, -0.235f, 0.82f, 0.87f, 0.95f, 0.72f * pulse, seconds, 3.8);
 
-            // Outer lobe gives the silhouette a sharp butterfly-like sweep.
-            drawCrystalPetal(consumer, matrix, yaw, side,
-                    0.26f, 1.30f,
-                    1.06f, 1.92f + lift * 0.55f,
-                    1.56f, 1.48f + lift,
-                    0.255f, -0.255f,
-                    0.62f, 0.49f, 1.0f, 0.43f * pulse,
-                    breathing, seconds, 1.4);
+            // Soft secondary feathers fill the inner wing without making it look bulky.
+            drawAngelFeather(consumer, matrix, yaw, side,
+                    0.18f, 1.31f, 0.36f, 1.73f, 0.60f, 1.91f + lift * 0.35f,
+                    0.112f, -0.255f, 0.95f, 0.96f, 1.0f, 0.66f, seconds, 4.2);
+            drawAngelFeather(consumer, matrix, yaw, side,
+                    0.22f, 1.30f, 0.57f, 1.72f, 0.87f, 1.88f + lift * 0.30f,
+                    0.118f, -0.260f, 0.96f, 0.97f, 1.0f, 0.70f, seconds, 4.8);
+            drawAngelFeather(consumer, matrix, yaw, side,
+                    0.27f, 1.28f, 0.78f, 1.61f, 1.12f, 1.76f + lift * 0.25f,
+                    0.124f, -0.265f, 0.96f, 0.95f, 0.98f, 0.69f, seconds, 5.4);
+            drawAngelFeather(consumer, matrix, yaw, side,
+                    0.29f, 1.25f, 0.92f, 1.45f, 1.30f, 1.56f + lift * 0.2f,
+                    0.120f, -0.270f, 0.93f, 0.94f, 0.98f, 0.66f, seconds, 6.0);
 
-            // Lower lobe curves down and out instead of repeating feather shapes.
-            drawCrystalPetal(consumer, matrix, yaw, side,
-                    0.22f, 1.25f,
-                    0.91f, 0.91f - lift * 0.35f,
-                    1.33f, 0.58f - lift,
-                    0.285f, -0.225f,
-                    0.43f, 0.66f, 1.0f, 0.40f * pulse,
-                    breathing, seconds, 2.7);
+            // Short downy feathers create a soft transition from the back to the flight feathers.
+            drawAngelFeather(consumer, matrix, yaw, side,
+                    0.12f, 1.33f, 0.28f, 1.54f, 0.48f, 1.64f,
+                    0.090f, -0.285f, 1.0f, 0.97f, 0.88f, 0.62f, seconds, 6.6);
+            drawAngelFeather(consumer, matrix, yaw, side,
+                    0.19f, 1.31f, 0.44f, 1.48f, 0.69f, 1.58f,
+                    0.092f, -0.290f, 1.0f, 0.98f, 0.91f, 0.64f, seconds, 7.2);
+            drawAngelFeather(consumer, matrix, yaw, side,
+                    0.24f, 1.29f, 0.60f, 1.42f, 0.85f, 1.50f,
+                    0.095f, -0.295f, 1.0f, 0.98f, 0.92f, 0.63f, seconds, 7.8);
 
-            // Small inner lobe creates a layered stained-glass transition at the shoulder.
-            drawCrystalPetal(consumer, matrix, yaw, side,
-                    0.12f, 1.29f,
-                    0.47f, 1.05f - lift * 0.2f,
-                    0.72f, 0.83f - lift * 0.45f,
-                    0.165f, -0.292f,
-                    0.45f, 0.96f, 0.94f, 0.48f,
-                    breathing, seconds, 3.8);
-
-            // Bright curved veins trace the crystal structure.
+            // A restrained warm rim and a few soft glints tie the feathers to the halo.
             drawCurve(consumer, matrix, yaw, side,
-                    0.14f, 1.32f, 0.48f, 1.86f + lift, 1.13f, 2.02f + lift,
-                    -0.315f, 0.010f, 0.85f, 0.98f, 1.0f, 0.76f, seconds, 0.5);
-            drawCurve(consumer, matrix, yaw, side,
-                    0.20f, 1.28f, 0.90f, 1.46f, 1.49f, 1.49f + lift,
-                    -0.322f, 0.008f, 0.94f, 0.78f, 1.0f, 0.62f, seconds, 2.0);
-            drawCurve(consumer, matrix, yaw, side,
-                    0.22f, 1.22f, 0.85f, 0.94f, 1.28f, 0.62f - lift,
-                    -0.300f, 0.009f, 0.64f, 0.91f, 1.0f, 0.68f, seconds, 3.1);
+                    0.26f, 1.40f, 0.91f, 2.16f + lift, 1.50f, 1.92f + lift,
+                    -0.315f, 0.009f, 1.0f, 0.86f, 0.58f, 0.34f, seconds, 0.4);
+            drawWingSparkle(consumer, matrix, yaw, side * 0.72f, 2.02f + lift, -0.330f, 0.038f, 0.55f);
+            drawWingSparkle(consumer, matrix, yaw, side * 1.30f, 1.69f + lift, -0.325f, 0.030f, 0.48f);
+        }
+    }
 
-            // Fine luminous streamers drift from the wing tips continuously.
-            drawCurve(consumer, matrix, yaw, side,
-                    1.22f, 1.78f + lift, 1.82f, 1.88f + (float) Math.sin(seconds * 0.8 + side) * 0.12f,
-                    2.02f, 1.36f + (float) Math.sin(seconds * 0.7 + side) * 0.10f,
-                    -0.205f, 0.018f, 0.42f, 0.86f, 1.0f, 0.34f, seconds, 0.8 + side);
-            drawCurve(consumer, matrix, yaw, side,
-                    1.27f, 1.02f - lift * 0.4f, 1.68f, 0.88f,
-                    1.92f, 0.70f + (float) Math.sin(seconds * 0.65 + side * 2.0) * 0.09f,
-                    -0.190f, 0.012f, 0.70f, 0.58f, 1.0f, 0.29f, seconds, 2.3 + side);
+    /**
+     * A layered feather: soft white silhouette, narrow vane, central rachis and
+     * a few fine barbs. Every feather is individually tapered rather than a
+     * single butterfly-shaped membrane.
+     */
+    private static void drawAngelFeather(
+            VertexConsumer consumer,
+            MatrixStack.Entry matrix,
+            double yaw,
+            int side,
+            float x0, float y0,
+            float cx, float cy,
+            float x1, float y1,
+            float width,
+            float z,
+            float red, float green, float blue, float alpha,
+            double seconds,
+            double phase
+    ) {
+        drawCrystalPetal(consumer, matrix, yaw, side,
+                x0, y0, cx, cy, x1, y1,
+                width, z, red, green, blue, alpha,
+                (float) Math.sin(seconds * 0.55 + phase) * 0.35f,
+                seconds, phase);
 
-            // Tiny four-point crystal glints on the wing surface.
-            drawWingSparkle(consumer, matrix, yaw, side * 0.83f, 1.82f + lift, -0.345f, 0.052f, 0.78f);
-            drawWingSparkle(consumer, matrix, yaw, side * 1.28f, 1.42f + lift, -0.328f, 0.039f, 0.66f);
-            drawWingSparkle(consumer, matrix, yaw, side * 0.87f, 0.91f - lift, -0.315f, 0.045f, 0.72f);
+        // Central shaft catches a fine ivory highlight.
+        drawCurve(consumer, matrix, yaw, side,
+                x0, y0, cx, cy, x1, y1,
+                z - 0.018f, 0.0045f,
+                1.0f, 0.97f, 0.88f, alpha * 0.74f,
+                seconds, phase);
+
+        // Small paired barbs make the surface read as feathers, not leaves.
+        for (int barb = 1; barb <= 3; barb++) {
+            float t = 0.25f + barb * 0.17f;
+            float inverse = 1.0f - t;
+            float x = inverse * inverse * x0 + 2.0f * inverse * t * cx + t * t * x1;
+            float y = inverse * inverse * y0 + 2.0f * inverse * t * cy + t * t * y1;
+            float dx = 2.0f * inverse * (cx - x0) + 2.0f * t * (x1 - cx);
+            float dy = 2.0f * inverse * (cy - y0) + 2.0f * t * (y1 - cy);
+            float length = Math.max(0.0001f, (float) Math.sqrt(dx * dx + dy * dy));
+            float nx = -dy / length;
+            float ny = dx / length;
+            float half = width * (float) Math.pow(Math.sin(Math.PI * t), 0.72) * 0.72f;
+
+            for (int direction : new int[]{-1, 1}) {
+                float ex = x + nx * half * direction;
+                float ey = y + ny * half * direction;
+                float mx = (x + ex) * 0.5f + dx / length * 0.018f;
+                float my = (y + ey) * 0.5f + dy / length * 0.018f;
+                drawCurve(consumer, matrix, yaw, side,
+                        x, y, mx, my, ex, ey,
+                        z - 0.020f, 0.0028f,
+                        0.86f, 0.90f, 0.98f, alpha * 0.36f,
+                        seconds, phase + barb * 0.11 + direction * 0.03);
+            }
         }
     }
 
