@@ -39,6 +39,8 @@ public final class ShrinkSettingsScreen extends Screen {
                 value -> ShrinkConfig.killAnimationEnabled = value);
         addToggle(xLeft, toggleY + rowGap * 3, columnWidth, "Kristallflügel", () -> ShrinkConfig.wingsEnabled,
                 value -> ShrinkConfig.wingsEnabled = value);
+        addToggle(xLeft, toggleY + rowGap * 4, columnWidth, "Goldener Swing-Trail", () -> ShrinkConfig.goldenSwingTrailEnabled,
+                value -> ShrinkConfig.goldenSwingTrailEnabled = value);
 
         addToggle(xRight, toggleY, columnWidth, "Halo", () -> ShrinkConfig.haloEnabled,
                 value -> ShrinkConfig.haloEnabled = value);
@@ -50,7 +52,7 @@ public final class ShrinkSettingsScreen extends Screen {
                 () -> ShrinkConfig.hideWingsInFirstPerson,
                 value -> ShrinkConfig.hideWingsInFirstPerson = value);
 
-        int sliderY = top + 196;
+        int sliderY = top + 210;
         int sliderGap = 27;
         addSlider(xLeft, sliderY, columnWidth, "Pfützenintensität",
                 0.2f, 1.6f, ShrinkConfig.puddleIntensity, value -> ShrinkConfig.puddleIntensity = value);
@@ -63,6 +65,8 @@ public final class ShrinkSettingsScreen extends Screen {
 
         addSlider(xRight, sliderY, columnWidth, "Flügelgröße",
                 0.55f, 1.8f, ShrinkConfig.wingScale, value -> ShrinkConfig.wingScale = value);
+        addSlider(xRight, sliderY + sliderGap, columnWidth, "Swing-Trail-Glow",
+                0.35f, 1.8f, ShrinkConfig.goldenTrailIntensity, value -> ShrinkConfig.goldenTrailIntensity = value);
         addSlider(xRight, sliderY + sliderGap * 2, columnWidth, "Kill-Effekt",
                 0.35f, 1.7f, ShrinkConfig.killIntensity, value -> ShrinkConfig.killIntensity = value);
         addSlider(xRight, sliderY + sliderGap * 3, columnWidth, "Sternengröße",
@@ -132,7 +136,7 @@ public final class ShrinkSettingsScreen extends Screen {
         context.fill(left, top, right, top + 3, 0xFFFFD16A);
         context.fill(left, top + 3, left + 2, bottom, 0xFF66C7E8);
         context.fill(right - 2, top + 3, right, bottom, 0xFF66C7E8);
-        context.fill(left + 16, top + 178, right - 16, top + 179, 0x5577C7E8);
+        context.fill(left + 16, top + 191, right - 16, top + 192, 0x5577C7E8);
         context.fill(left + 1, top + 1, right - 1, bottom - 1, 0x601C2A3A);
 
         context.drawCenteredTextWithShadow(
@@ -154,7 +158,7 @@ public final class ShrinkSettingsScreen extends Screen {
                 this.textRenderer,
                 Text.literal("FEINABSTIMMUNG"),
                 left + 16,
-                top + 181,
+                top + 194,
                 0xFFB7D9E8,
                 false
         );
