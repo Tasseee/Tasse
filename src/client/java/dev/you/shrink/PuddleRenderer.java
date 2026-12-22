@@ -95,7 +95,10 @@ public final class PuddleRenderer {
             }
 
             // Fade the puddle softly over the outer 4.5 blocks of the search area.
-            float distanceAlpha = clamp01((float) ((MAX_RENDER_DISTANCE - distance) / 4.5));
+            float distanceAlpha = clamp01(
+                    (float) ((MAX_RENDER_DISTANCE - distance) / 4.5)
+                            * ShrinkConfig.puddleIntensity
+            );
             if (distanceAlpha <= 0.0f) {
                 continue;
             }
