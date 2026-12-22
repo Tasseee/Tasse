@@ -47,7 +47,7 @@ public final class WorldSparks {
     public static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
 
-        if (client.world == null || client.player == null) {
+        if (client.world == null || client.player == null || !ShrinkConfig.worldSparksEnabled) {
             clear();
             return;
         }
@@ -62,7 +62,11 @@ public final class WorldSparks {
         }
 
         // Fill gradually if some candidate spots were inside unloaded chunks or blocks.
-        while (STARS.size() < MAX_STARS) {
+        int desiredStars = Math.max(1, Math.min(
+                MAX_STARS,
+                Math.round(MAX_STARS * ShrinkConfig.starDensity)
+        ));
+        while (STARS.size() < desiredStars) {
             Star star = createStar(world, cameraPos, now);
             if (star == null) {
                 break;
@@ -113,7 +117,7 @@ public final class WorldSparks {
             float size = star.size * sizePulse;
 
             // At noon the sparkles nearly disappear; after sunset they glow softly.
-            float alpha = (0.012f + 0.36f * night) * twinkle;
+            float alpha = (0.012f + 0.36f * night) * twinkle * ShrinkConfig.starIntensity;
             alpha = Math.min(0.46f, alpha);
 
             Vec3d relative = position.subtract(cameraPos);
