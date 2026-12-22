@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.you.shrink.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ClientPlayerInteractionManagerMixin",
+    "RenderLayersAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
