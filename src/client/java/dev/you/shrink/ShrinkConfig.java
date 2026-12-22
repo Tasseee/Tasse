@@ -25,6 +25,7 @@ public final class ShrinkConfig {
     public static boolean goldenSwingTrailEnabled = true;
     public static boolean hideWingsInFirstPerson = true;
     public static boolean milkyGlassSelfEnabled = true;
+    public static boolean droppedItemOutlineEnabled = true;
 
     public static float puddleIntensity = 1.05f;
     public static float killIntensity = 1.12f;
@@ -59,6 +60,7 @@ public final class ShrinkConfig {
             goldenSwingTrailEnabled = getBoolean(properties, "goldenSwingTrailEnabled", true);
             hideWingsInFirstPerson = getBoolean(properties, "hideWingsInFirstPerson", true);
             milkyGlassSelfEnabled = getBoolean(properties, "milkyGlassSelfEnabled", true);
+            droppedItemOutlineEnabled = getBoolean(properties, "droppedItemOutlineEnabled", true);
 
             puddleIntensity = getFloat(properties, "puddleIntensity", 1.05f, 0.2f, 1.6f);
             killIntensity = getFloat(properties, "killIntensity", 1.12f, 0.35f, 1.7f);
@@ -85,6 +87,7 @@ public final class ShrinkConfig {
         goldenSwingTrailEnabled = true;
         hideWingsInFirstPerson = true;
         milkyGlassSelfEnabled = true;
+        droppedItemOutlineEnabled = true;
 
         puddleIntensity = 1.05f;
         killIntensity = 1.12f;
@@ -111,6 +114,7 @@ public final class ShrinkConfig {
         properties.setProperty("goldenSwingTrailEnabled", Boolean.toString(goldenSwingTrailEnabled));
         properties.setProperty("hideWingsInFirstPerson", Boolean.toString(hideWingsInFirstPerson));
         properties.setProperty("milkyGlassSelfEnabled", Boolean.toString(milkyGlassSelfEnabled));
+        properties.setProperty("droppedItemOutlineEnabled", Boolean.toString(droppedItemOutlineEnabled));
 
         properties.setProperty("puddleIntensity", Float.toString(puddleIntensity));
         properties.setProperty("killIntensity", Float.toString(killIntensity));
