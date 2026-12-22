@@ -84,6 +84,8 @@ public final class WorldSparks {
         Vec3d cameraRight = new Vec3d(rightVector.x, rightVector.y, rightVector.z);
         Vec3d cameraUp = new Vec3d(upVector.x, upVector.y, upVector.z);
 
+        // PRÜFEN: The built-in untextured layer provides alpha blending, not
+        // additive blending. Layered low-alpha quads keep the stars understated.
         VertexConsumer consumer = context.consumers().getBuffer(
                 RenderLayersAccessor.shrink$getDebugFilledBox()
         );
@@ -179,8 +181,9 @@ public final class WorldSparks {
                 continue;
             }
 
-            double orbitRadius = 0.30 + RANDOM.nextDouble() * 0.90;
-            double ellipseRatio = 0.52 + RANDOM.nextDouble() * 0.65;
+            // Both ellipse axes stay within the requested 0.3–1.2 block range.
+            double orbitRadiusX = 0.30 + RANDOM.nextDouble() * 0.90;
+            double orbitRadiusZ = 0.30 + RANDOM.nextDouble() * 0.90;
             double orbitSpeed = 0.28 + RANDOM.nextDouble() * 0.55;
             double riseSpeed = 0.075 + RANDOM.nextDouble() * 0.10;
             float size = 0.030f + RANDOM.nextFloat() * 0.050f;
@@ -189,8 +192,8 @@ public final class WorldSparks {
                     origin,
                     now,
                     RANDOM.nextDouble() * Math.PI * 2.0,
-                    orbitRadius,
-                    orbitRadius * ellipseRatio,
+                    orbitRadiusX,
+                    orbitRadiusZ,
                     orbitSpeed,
                     riseSpeed,
                     1.3 + RANDOM.nextDouble() * 2.8,
