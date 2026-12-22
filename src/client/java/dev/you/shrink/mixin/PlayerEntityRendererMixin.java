@@ -35,6 +35,29 @@ public abstract class PlayerEntityRendererMixin {
         }
     }
 
+    @Inject(method = "updateRenderState", at = @At("TAIL"))
+    private void shrink$hideOwnSkinLayers(
+            PlayerLikeEntity player,
+            PlayerEntityRenderState state,
+            float tickProgress,
+            CallbackInfo ci
+    ) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (!ShrinkConfig.milkyGlassSelfEnabled || player != client.player) {
+            return;
+        }
+
+        // Keep the player's vanilla 3D body and animations, but remove every
+        // extra skin overlay so no original clothing/face pixels are recognizable.
+        state.hatVisible = false;
+        state.jacketVisible = false;
+        state.leftSleeveVisible = false;
+        state.rightSleeveVisible = false;
+        state.leftPantsLegVisible = false;
+        state.rightPantsLegVisible = false;
+        state.capeVisible = false;
+    }
+
     @Inject(method = "getTexture", at = @At("HEAD"), cancellable = true)
     private void shrink$replaceOwnSkin(
             PlayerEntityRenderState state,
