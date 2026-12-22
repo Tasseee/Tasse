@@ -7,11 +7,13 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "dev.you.shrink.ShrinkClient"
+      "dev.you.shrink.ShrinkClient",
+      "de.example.goldtrail.GoldenSwingTrailClient"
     ]
   },
   "mixins": [
-    "shrink.client.mixins.json"
+    "shrink.client.mixins.json",
+    "goldenswingtrail.client.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.18.4",
